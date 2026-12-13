@@ -1,0 +1,448 @@
+/* =========================================
+   ARTISTS PAGE  (extra classes start with ar-)
+   Header, hero, category bar and filter reuse the ev- styles
+   from EventsPage.css.
+========================================= */
+
+.ar-layout {
+  display: grid;
+  grid-template-columns: clamp(225px, 17.5vw, 265px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding: 26px clamp(18px, 1.4vw, 24px) 46px;
+}
+
+.ar-main {
+  min-width: 0;
+}
+
+/* ---------- FEATURED ---------- */
+.ar-featured .ev-main-head {
+  margin-bottom: 18px;
+}
+
+.ar-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: var(--maroon);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ar-view-all:hover {
+  text-decoration: underline;
+}
+
+.ar-carousel {
+  position: relative;
+  padding: 0 20px;
+}
+
+.ar-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ar-featured-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 176px;
+  overflow: hidden;
+  border: 1px solid #c9aa65;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #053a3a 0%, #064b4b 55%, #0a5e5a 100%);
+  box-shadow: 0 4px 14px rgba(0, 65, 60, .22);
+  color: #fff;
+}
+
+.ar-featured-photo {
+  flex: 0 0 46%;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  -webkit-mask-image: linear-gradient(to right, #000 62%, transparent);
+  mask-image: linear-gradient(to right, #000 62%, transparent);
+}
+
+.ar-featured-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px 10px 0;
+  text-align: center;
+}
+
+.ar-featured-text svg {
+  margin-bottom: 4px;
+  color: #f2d27d;
+}
+
+.ar-featured-text h3 {
+  margin: 0 0 8px;
+  font-family: Georgia, serif;
+  font-size: 21px;
+  line-height: 1.12;
+}
+
+.ar-featured-text p {
+  margin: 0;
+  color: #e9efe6;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+.ar-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  border: 1px solid #d9c9a6;
+  border-radius: 50%;
+  background: #fffaf2;
+  color: var(--maroon);
+  box-shadow: 0 2px 8px rgba(0, 65, 60, .2);
+  cursor: pointer;
+}
+
+.ar-arrow-left {
+  left: -6px;
+}
+
+.ar-arrow-right {
+  right: -6px;
+}
+
+.ar-arrow:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.ar-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ar-dots button {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d9c9a6;
+  cursor: pointer;
+}
+
+.ar-dots button.active {
+  width: 20px;
+  border-radius: 6px;
+  background: var(--maroon);
+}
+
+/* ---------- EXPLORE ---------- */
+.ar-explore {
+  margin-top: 26px;
+}
+
+.ar-explore-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 18px;
+}
+
+.ar-explore-head h2 {
+  margin: 0;
+  color: var(--maroon);
+  font-family: Georgia, serif;
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.ar-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: #fffaf2;
+}
+
+.ar-tabs button {
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--maroon-dark);
+  font-size: 14.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ar-tabs button:hover {
+  background: rgba(6, 75, 75, .07);
+}
+
+.ar-tabs button.active {
+  background: linear-gradient(180deg, #0b6460, #064b4b);
+  color: #fff;
+  font-weight: 600;
+}
+
+.ar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 16px;
+}
+
+.ar-card {
+  min-width: 0;
+  padding: 7px 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(0, 65, 60, .08);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.ar-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 65, 60, .16);
+}
+
+.ar-card-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+}
+
+.ar-card-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.ar-heart {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .35);
+  color: #fff;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+
+.ar-heart:hover {
+  background: rgba(0, 0, 0, .55);
+}
+
+.ar-heart.liked {
+  background: #fff;
+  color: #c0392b;
+}
+
+.ar-card-body {
+  padding: 8px 3px 0;
+}
+
+.ar-card h3 {
+  margin: 0 0 3px;
+  color: var(--maroon);
+  font-family: Georgia, serif;
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.ar-role {
+  margin: 0 0 5px;
+  color: #282522;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.ar-place {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0 0 9px;
+  color: #282522;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.ar-place svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--maroon);
+}
+
+.ar-card .ev-btn {
+  display: flex;
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 13.5px;
+}
+
+/* ---------- LAPTOP SIZES ---------- */
+@media (max-width: 1440px) {
+  .ar-layout {
+    gap: 18px;
+    padding-top: 20px;
+  }
+
+  .ar-featured-card {
+    height: 150px;
+  }
+
+  .ar-featured-text h3 {
+    font-size: 18px;
+  }
+
+  .ar-featured-text p {
+    font-size: 12.5px;
+  }
+
+  .ar-view-all {
+    font-size: 14.5px;
+  }
+
+  .ar-explore-head h2 {
+    font-size: 26px;
+  }
+
+  .ar-tabs button {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .ar-grid {
+    gap: 12px;
+  }
+
+  .ar-card h3 {
+    font-size: 16px;
+  }
+
+  .ar-role,
+  .ar-place {
+    font-size: 12px;
+  }
+
+  .ar-card .ev-btn {
+    padding: 5px 8px;
+    font-size: 12.5px;
+  }
+}
+
+/* ---------- TABLET / MOBILE ---------- */
+@media (max-width: 1050px) {
+  .ar-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .ar-featured-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ar-carousel {
+    padding: 0;
+  }
+
+  .ar-arrow {
+    display: none;
+  }
+
+  .ar-explore-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ar-tabs {
+    border-radius: 16px;
+  }
+}
+
+/* nine category tabs: let them shrink so all fit without scrolling */
+.ar-page .ev-category {
+  min-width: 0;
+  padding-right: 4px;
+  padding-left: 4px;
+  font-size: 13px;
+}
+
+@media (max-width: 1440px) {
+  .ar-page .ev-category {
+    gap: 5px;
+    padding: 8px 2px;
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+
+  .ar-page .ev-category svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+@media (max-width: 1050px) {
+  .ar-page .ev-category {
+    min-width: 92px;
+  }
+}
+
+/* give the nine tabs more room on laptop screens: slimmer "Join" card */
+@media (max-width: 1440px) and (min-width: 1051px) {
+  .ar-page .ev-category-wrap {
+    gap: 16px;
+  }
+
+  .ar-page .ev-organize {
+    flex-basis: 190px;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .ar-page .ev-organize > svg:first-child {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ar-page .ev-organize strong {
+    font-size: 15px;
+  }
+
+  .ar-page .ev-organize small {
+    display: none;
+  }
+
+  .ar-page .ev-category {
+    font-size: 12.5px;
+  }
+}

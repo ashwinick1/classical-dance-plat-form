@@ -1,0 +1,624 @@
+/* =========================================
+   DANCE FORMS PAGES  (classes start with df- and dd-)
+   Header and hero reuse the ev- styles from EventsPage.css.
+========================================= */
+
+.df-page {
+  padding-bottom: 0;
+}
+
+.df-divider {
+  margin: 6px 0 10px;
+  color: #b47a25;
+  font-size: 19px;
+  text-align: center;
+}
+
+.df-divider span {
+  display: inline-block;
+  width: 55px;
+  margin: 0 8px;
+  border-top: 1px solid #c38d37;
+  vertical-align: middle;
+}
+
+/* ---------- INTRO ---------- */
+.df-intro {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 36px 20px 8px;
+  text-align: center;
+}
+
+.df-intro h2,
+.df-glance h2 {
+  margin: 0;
+  color: var(--maroon);
+  font-family: Georgia, serif;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.2;
+}
+
+.df-intro p {
+  margin: 0;
+  color: #282522;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* ---------- TOOLBAR ---------- */
+.df-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  padding: 18px clamp(18px, 4.5vw, 70px) 6px;
+}
+
+.df-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 340px);
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid #d9c3a0;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--maroon);
+}
+
+.df-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.df-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.df-chips button,
+.df-chips a {
+  padding: 7px 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fffaf2;
+  color: var(--maroon-dark);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.df-chips button:hover,
+.df-chips a:hover {
+  background: rgba(6, 75, 75, .08);
+}
+
+.df-chips button.active {
+  border-color: transparent;
+  background: linear-gradient(180deg, #0b6460, #064b4b);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---------- GRID ---------- */
+.df-grid-wrap {
+  padding: 18px clamp(18px, 4.5vw, 70px) 34px;
+}
+
+.df-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 1040px; /* small photos are shown at about 150px so they stay sharp */
+  margin: 0 auto;
+}
+
+.df-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: row;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(0, 65, 60, .08);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.df-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 65, 60, .17);
+}
+
+.df-card-photo {
+  display: block;
+  flex: 0 0 160px;
+  overflow: hidden;
+  background: #1b1a1a;
+}
+
+.df-card-photo img {
+  display: block;
+  width: 160px;
+  height: 100%;
+  min-height: 160px;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform .35s ease;
+}
+
+.df-card:hover .df-card-photo img {
+  transform: scale(1.05);
+}
+
+.df-card-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px 18px 14px;
+}
+
+.df-card h3 {
+  margin: 0 0 4px;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.df-card h3 a {
+  color: var(--maroon);
+}
+
+.df-origin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: #9b2725;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.df-short {
+  flex: 1;
+  margin: 0 0 14px;
+  color: #282522;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.df-card .ev-btn {
+  align-self: flex-start;
+}
+
+/* ---------- AT A GLANCE ---------- */
+.df-glance {
+  padding: 34px clamp(18px, 4.5vw, 70px) 46px;
+  background: #e0f2eb;
+  text-align: center;
+}
+
+.df-table-wrap {
+  margin-top: 18px;
+  overflow-x: auto;
+  border: 1px solid #c9aa65;
+  border-radius: 12px;
+  background: #fffaf2;
+}
+
+.df-glance table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14.5px;
+}
+
+.df-glance th {
+  padding: 12px 16px;
+  background: var(--maroon);
+  color: #fff;
+  font-weight: 600;
+}
+
+.df-glance td {
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.df-glance td a {
+  color: var(--maroon);
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.df-glance td a:hover {
+  text-decoration: underline;
+}
+
+.df-glance tbody tr:nth-child(even) {
+  background: rgba(6, 75, 75, .04);
+}
+
+/* ---------- NOT FOUND ---------- */
+.df-notfound {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.df-notfound h1 {
+  margin: 0 0 8px;
+  color: var(--maroon);
+  font-family: Georgia, serif;
+}
+
+.df-notfound .df-chips {
+  justify-content: center;
+  margin-top: 18px;
+}
+
+/* =========================================
+   DETAIL PAGE
+========================================= */
+.dd-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 16px clamp(18px, 4.5vw, 70px) 0;
+  color: #6b4a3f;
+  font-size: 13.5px;
+}
+
+.dd-breadcrumb a {
+  color: var(--maroon);
+  font-weight: 600;
+}
+
+.dd-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.dd-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) clamp(270px, 22vw, 330px);
+  align-items: start;
+  gap: 28px;
+  padding: 20px clamp(18px, 3vw, 56px) 54px;
+}
+
+/* on this page */
+.dd-toc {
+  position: sticky;
+  top: 16px;
+  padding: 14px 8px 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffaf2;
+}
+
+.dd-toc h3 {
+  margin: 0 0 8px;
+  color: var(--maroon);
+  font-family: Georgia, serif;
+  font-size: 17px;
+}
+
+.dd-toc a {
+  display: block;
+  padding: 7px 8px;
+  border-left: 2px solid transparent;
+  color: var(--maroon-dark);
+  font-size: 14px;
+}
+
+.dd-toc a:hover {
+  border-left-color: #c9aa65;
+  background: rgba(6, 75, 75, .06);
+}
+
+/* content */
+.dd-content {
+  min-width: 0;
+}
+
+.dd-block {
+  scroll-margin-top: 16px;
+  margin-bottom: 14px;
+  padding: 20px 24px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.dd-block h2 {
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #c9aa65;
+  color: var(--maroon);
+  font-family: Georgia, serif;
+  font-size: 24px;
+}
+
+.dd-block p {
+  margin: 0 0 10px;
+  color: #282522;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.dd-block p:last-child {
+  margin-bottom: 0;
+}
+
+.dd-overview {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.dd-overview img {
+  flex: 0 0 min(36%, 190px);
+  width: min(36%, 190px);
+  aspect-ratio: 1 / 1.05;
+  border: 1px solid #c9aa65;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.dd-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dd-list li {
+  position: relative;
+  margin: 0 0 9px;
+  padding-left: 22px;
+  color: #282522;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.dd-list li::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c9aa65;
+}
+
+.dd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dd-chips span {
+  padding: 6px 14px;
+  border: 1px solid #c9aa65;
+  border-radius: 18px;
+  background: #f6ecd6;
+  color: var(--maroon-dark);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dd-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dd-person {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.dd-person strong {
+  color: var(--maroon);
+  font-family: Georgia, serif;
+  font-size: 17px;
+}
+
+.dd-person span {
+  color: #282522;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.dd-prevnext {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.dd-prevnext a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid #c9aa65;
+  border-radius: 12px;
+  background: #fffaf2;
+  color: var(--maroon);
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  transition: background .2s ease;
+}
+
+.dd-prevnext a:hover {
+  background: #f6ecd6;
+}
+
+.dd-prevnext a.next {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.dd-prevnext small {
+  display: block;
+  color: #6b4a3f;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* side column */
+.dd-side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.dd-facts {
+  margin: 0;
+}
+
+.dd-facts div {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.dd-facts div:last-child {
+  border-bottom: 0;
+}
+
+.dd-facts dt {
+  color: #9b2725;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+
+.dd-facts dd {
+  margin: 2px 0 0;
+  color: #282522;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.dd-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dd-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #c9aa65;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fffaf0, #fbefd6);
+  color: var(--maroon-dark);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.dd-links a:hover {
+  filter: brightness(.97);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1280px) {
+  .dd-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 26vw, 320px);
+  }
+
+  .dd-toc {
+    position: static;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 4px;
+    padding: 10px 14px;
+  }
+
+  .dd-toc h3 {
+    margin: 0 8px 0 0;
+  }
+
+  .dd-toc a {
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 900px) {
+  .df-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .dd-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dd-overview {
+    flex-direction: column;
+  }
+
+  .dd-overview img {
+    width: 100%;
+    flex-basis: auto;
+    max-height: 320px;
+  }
+
+  .dd-people {
+    grid-template-columns: 1fr;
+  }
+
+  .dd-prevnext {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .df-card-photo {
+    flex-basis: 120px;
+  }
+
+  .df-card-photo img {
+    width: 120px;
+    min-height: 150px;
+  }
+
+  .df-card h3 {
+    font-size: 19px;
+  }
+}
