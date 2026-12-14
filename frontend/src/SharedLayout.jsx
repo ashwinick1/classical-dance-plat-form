@@ -4,6 +4,7 @@ import { DANCE_FORMS } from "./danceFormsData";
 import {
   Search,
   Bell,
+  UserRound,
   ChevronDown,
   ChevronRight,
   Menu,
@@ -11,7 +12,7 @@ import {
   Flower2
 } from "lucide-react";
 
-/* Shared header, hero and category bar used by the Events and Artists pages.
+/* Shared header, hero and category bar used by the inner pages.
    Styles live in EventsPage.css (classes starting with ev-). */
 
 export function PageHeader({ active }) {
@@ -54,6 +55,10 @@ export function PageHeader({ active }) {
         <div className="ev-nav-actions">
           <button type="button" aria-label="Search"><Search size={20} /></button>
           <button type="button" aria-label="Notifications"><Bell size={20} /></button>
+          <button type="button" className="ev-login">
+            <span className="ev-login-icon"><UserRound size={20} /></span>
+            Login / Register
+          </button>
         </div>
 
         <button

@@ -20,12 +20,13 @@ import {
 } from "lucide-react";
 
 import { useSearchParams } from "react-router-dom";
-import { PageHeader, PageHero, CategoryBar } from "./PageChrome";
+import { PageHeader, PageHero, CategoryBar } from "./SharedLayout";
+import SiteFooter from "./SiteFooter";
 
 import "./EventsPage.css";
 
 /* =====================================
-   DATA  (images live in public/images/events/)
+   DATA  (images live in public/images/)
 ===================================== */
 
 const EVENTS = [
@@ -40,7 +41,7 @@ const EVENTS = [
     city: "Chennai",
     ticket: "Paid",
     status: "upcoming",
-    image: "/images/events/ev-festival.png"
+    image: "/images/ev-festival.png"
   },
   {
     id: 2,
@@ -53,7 +54,7 @@ const EVENTS = [
     city: "Bengaluru",
     ticket: "Paid",
     status: "upcoming",
-    image: "/images/events/ev-workshop.png"
+    image: "/images/ev-workshop.png"
   },
   {
     id: 3,
@@ -66,7 +67,7 @@ const EVENTS = [
     city: "Chennai",
     ticket: "Paid",
     status: "upcoming",
-    image: "/images/events/ev-performance.png"
+    image: "/images/ev-performance.png"
   },
   {
     id: 4,
@@ -79,7 +80,7 @@ const EVENTS = [
     city: "Bengaluru",
     ticket: "Paid",
     status: "upcoming",
-    image: "/images/events/ev-competition.png"
+    image: "/images/ev-competition.png"
   },
   {
     id: 5,
@@ -92,7 +93,7 @@ const EVENTS = [
     city: "Hyderabad",
     ticket: "Free",
     status: "upcoming",
-    image: "/images/events/ev-performance.png"
+    image: "/images/ev-performance.png"
   },
   {
     id: 6,
@@ -105,7 +106,7 @@ const EVENTS = [
     city: "Online",
     ticket: "Free",
     status: "upcoming",
-    image: "/images/events/ev-workshop.png"
+    image: "/images/ev-workshop.png"
   },
   {
     id: 7,
@@ -118,7 +119,7 @@ const EVENTS = [
     city: "Guwahati",
     ticket: "Free",
     status: "ongoing",
-    image: "/images/events/ev-festival.png"
+    image: "/images/ev-festival.png"
   },
   {
     id: 8,
@@ -131,7 +132,7 @@ const EVENTS = [
     city: "Imphal",
     ticket: "Paid",
     status: "past",
-    image: "/images/events/ev-performance.png"
+    image: "/images/ev-performance.png"
   },
   {
     id: 9,
@@ -144,7 +145,7 @@ const EVENTS = [
     city: "Thrissur",
     ticket: "Paid",
     status: "past",
-    image: "/images/events/ev-competition.png"
+    image: "/images/ev-competition.png"
   }
 ];
 
@@ -609,6 +610,7 @@ export default function EventsPage() {
           <Highlights />
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

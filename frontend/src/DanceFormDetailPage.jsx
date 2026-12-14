@@ -9,7 +9,8 @@ import {
   GraduationCap
 } from "lucide-react";
 
-import { PageHeader, PageHero } from "./PageChrome";
+import { PageHeader, PageHero } from "./SharedLayout";
+import SiteFooter from "./SiteFooter";
 import { DANCE_FORMS, getDanceForm } from "./danceFormsData";
 import "./EventsPage.css";
 import "./DanceFormsPage.css";
@@ -60,6 +61,7 @@ export default function DanceFormDetailPage() {
             ))}
           </div>
         </section>
+        <SiteFooter />
       </div>
     );
   }
@@ -192,6 +194,7 @@ export default function DanceFormDetailPage() {
           </section>
         </aside>
       </div>
+      <SiteFooter />
     </div>
   );
 }

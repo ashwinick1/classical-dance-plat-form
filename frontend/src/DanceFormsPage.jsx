@@ -2,7 +2,8 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { MapPin, ArrowRight, Search } from "lucide-react";
 
-import { PageHeader, PageHero } from "./PageChrome";
+import { PageHeader, PageHero } from "./SharedLayout";
+import SiteFooter from "./SiteFooter";
 import { DANCE_FORMS, REGIONS } from "./danceFormsData";
 import "./EventsPage.css";
 import "./DanceFormsPage.css";
@@ -130,6 +131,7 @@ export default function DanceFormsPage() {
           </table>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

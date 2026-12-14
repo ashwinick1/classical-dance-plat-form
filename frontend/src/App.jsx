@@ -12,8 +12,6 @@ import {
   BookOpen,
   Handshake,
   Layers,
-  Mail,
-  Phone,
   Menu,
   X
 } from "lucide-react";
@@ -22,6 +20,7 @@ import EventsPage from "./EventsPage";
 import ArtistsPage from "./ArtistsPage";
 import DanceFormsPage from "./DanceFormsPage";
 import DanceFormDetailPage from "./DanceFormDetailPage";
+import SiteFooter from "./SiteFooter";
 
 import "./App.css";
 
@@ -37,7 +36,7 @@ const danceForms = [
   { name: "Sattriya", image: "/images/dance/sattriya.png" }
 ];
 
-// Upcoming events (images live in public/images/sections/)
+// Upcoming events (images live flat in public/images/)
 const events = [
   {
     type: "Festival",
@@ -105,6 +104,11 @@ function Header() {
           <a href="#marketplace" onClick={closeMenu}>Marketplace <ChevronDown size={13} /></a>
           <a href="#learn" onClick={closeMenu}>Knowledge Centre <ChevronDown size={13} /></a>
         </div>
+
+        <button type="button" className="nav-login">
+          <span className="nav-login-icon"><UserRound size={18} /></span>
+          <span className="nav-login-text">Login / Register</span>
+        </button>
 
         <button
           type="button"
@@ -346,65 +350,6 @@ function LearnExplore() {
 }
 
 // =====================================
-// FOOTER
-// =====================================
-
-function Footer() {
-  return (
-    <footer className="site-footer">
-      <div className="footer-content">
-        <div className="footer-logo">
-          <div className="logo-placeholder">
-            LOGO
-            <br />
-            PLACEHOLDER
-          </div>
-        </div>
-
-        <div className="footer-column">
-          <h4>Quick Links</h4>
-          <a href="#home">Home</a>
-          <a href="#home">About Us</a>
-          <Link to="/dance-forms">Dance Forms</Link>
-          <Link to="/events">Events</Link>
-        </div>
-
-        <div className="footer-column" id="academies">
-          <h4>Explore</h4>
-          <Link to="/artists">Artists</Link>
-          <a href="#academies">Academies</a>
-          <a href="#marketplace">Marketplace</a>
-          <a href="#learn">Knowledge Centre</a>
-        </div>
-
-        <div className="footer-column">
-          <h4>Contact Us</h4>
-
-          <p><MapPin size={15} /> Chennai, Tamil Nadu, India</p>
-          <p><Phone size={15} /> +91 98765 43210</p>
-          <p><Mail size={15} /> info@domain.com</p>
-        </div>
-
-        <div className="footer-column" id="marketplace">
-          <h4>Follow Us</h4>
-
-          <div className="social-links">
-            <a href="#home" aria-label="YouTube">YT</a>
-            <a href="#home" aria-label="Instagram">IG</a>
-            <a href="#home" aria-label="Facebook">f</a>
-          </div>
-        </div>
-      </div>
-
-      <div className="footer-bottom">
-        <span>© 2026. All Rights Reserved.</span>
-        <span>Privacy Policy | Terms of Use | Cancellation & Refunds</span>
-      </div>
-    </footer>
-  );
-}
-
-// =====================================
 // MAIN HOMEPAGE
 // =====================================
 
@@ -418,7 +363,7 @@ function HomePage() {
       <UpcomingEvents />
       <Community />
       <LearnExplore />
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }
