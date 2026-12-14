@@ -1,0 +1,448 @@
+/* =========================================
+   MARKETPLACE PAGE  (classes start with mp-)
+   Header, hero and buttons reuse the ev- styles
+========================================= */
+
+/* ---------- hero (taller, with its own pictures) ---------- */
+.ev-hero.mp-hero {
+  height: clamp(220px, 24vw, 330px);
+}
+
+.mp-hero .ev-hero-lamp {
+  width: clamp(90px, 11.5vw, 190px);
+  background-image: url("/images/market/hero-lamp.png");
+}
+
+.mp-hero .ev-hero-dancer {
+  width: auto;
+  aspect-ratio: 629 / 290;
+  max-width: 70%;
+  background-image: url("/images/market/hero-dancer.png");
+}
+
+.mp-hero .ev-hero-text {
+  left: clamp(100px, 14vw, 230px);
+  max-width: 52%;
+}
+
+.mp-hero .ev-hero-text h1 {
+  font-size: clamp(30px, 4.1vw, 66px);
+  line-height: 1.05;
+}
+
+.mp-hero .ev-hero-text h1 em {
+  color: var(--gold-light);
+  font-size: 1.22em;
+  font-weight: 700;
+}
+
+.mp-hero .ev-hero-text p {
+  font-size: clamp(13px, 1.55vw, 24px);
+  line-height: 1.28;
+}
+
+/* ---------- layout ---------- */
+.mp-main {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 6px clamp(16px, 2.2vw, 40px) 14px;
+}
+
+.mp-main > section {
+  margin-bottom: clamp(14px, 2vw, 30px);
+}
+
+/* ---------- section headings ---------- */
+.mp-heading {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(14px, 1.8vw, 26px) 0 14px;
+}
+
+.mp-heading-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2vw, 34px);
+}
+
+.mp-heading h2 {
+  margin: 0;
+  color: var(--maroon);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(22px, 2.3vw, 36px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mp-line {
+  flex: 0 1 clamp(40px, 9vw, 130px);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+
+.mp-line:last-child {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.mp-heading-flower {
+  margin-top: 2px;
+  color: var(--gold);
+}
+
+.mp-viewall {
+  position: absolute;
+  right: 6px;
+  bottom: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--maroon-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mp-viewall:hover {
+  color: #9b2725;
+}
+
+/* ---------- category cards ---------- */
+.mp-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 18px);
+}
+
+.mp-cat {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(7, 63, 64, .1);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+
+.mp-cat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(7, 63, 64, .18);
+}
+
+.mp-cat.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold), 0 10px 22px rgba(7, 63, 64, .18);
+}
+
+.mp-cat img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.mp-cat-body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 10px 12px 12px;
+  color: var(--maroon);
+}
+
+.mp-cat-body strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--maroon-dark);
+  font-family: Georgia, serif;
+  font-size: clamp(13px, 1.1vw, 16px);
+}
+
+.mp-cat-body small {
+  display: block;
+  color: #4b4b46;
+  font-size: clamp(11px, .9vw, 12.5px);
+  line-height: 1.35;
+}
+
+/* ---------- filter note / empty ---------- */
+.mp-filter-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: var(--maroon-dark);
+  font-size: 14px;
+}
+
+.mp-filter-note button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--maroon-dark);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mp-empty {
+  margin: 10px 0 24px;
+  padding: 26px 16px;
+  border: 1px dashed var(--gold);
+  border-radius: 10px;
+  background: #fff;
+  color: #5b5b55;
+  text-align: center;
+}
+
+/* ---------- products ---------- */
+.mp-product-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 22px);
+  padding: 0 clamp(0px, 1vw, 16px);
+}
+
+.mp-product {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(7, 63, 64, .1);
+}
+
+.mp-product-img {
+  position: relative;
+}
+
+.mp-product-img img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.mp-heart {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  color: #5b3a2a;
+  cursor: pointer;
+}
+
+.mp-heart.on {
+  color: #b02a2a;
+}
+
+.mp-product-body {
+  padding: 10px 12px 12px;
+}
+
+.mp-product-body h3 {
+  min-height: 2.6em;
+  margin: 0 0 8px;
+  color: var(--maroon-dark);
+  font-family: Georgia, serif;
+  font-size: clamp(13px, 1.1vw, 16px);
+  line-height: 1.3;
+}
+
+.mp-product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mp-chip {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #f3dfb0;
+  color: #6c4b0f;
+  font-size: 12px;
+}
+
+.mp-price {
+  color: var(--maroon);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- vendors ---------- */
+.mp-vendor-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 22px);
+}
+
+.mp-vendor {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(7, 63, 64, .1);
+}
+
+.mp-vendor-icon {
+  display: flex;
+  flex: 0 0 auto;
+  width: clamp(54px, 5vw, 72px);
+  height: clamp(54px, 5vw, 72px);
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #f7e3b2;
+}
+
+.mp-vendor h3 {
+  margin: 0 0 4px;
+  color: var(--maroon-dark);
+  font-family: Georgia, serif;
+  font-size: clamp(14px, 1.2vw, 17px);
+}
+
+.mp-vendor p {
+  margin: 0 0 6px;
+  color: #4b4b46;
+  font-size: 13px;
+}
+
+.mp-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #e0a21a;
+}
+
+.mp-rating strong {
+  color: var(--maroon-dark);
+}
+
+.mp-rating span {
+  color: #8a8a82;
+  font-size: 13px;
+}
+
+/* ---------- seller banner ---------- */
+.mp-seller {
+  position: relative;
+  overflow: hidden;
+  margin-top: 12px;
+  padding: clamp(28px, 3.4vw, 50px) 20px;
+  background: linear-gradient(90deg, #053a3a, #0a5a55 50%, #053a3a);
+  text-align: center;
+}
+
+.mp-seller-art {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(160px, 24vw, 340px);
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  opacity: .9;
+}
+
+.mp-seller-left {
+  left: 0;
+  background-image: url("/images/market/seller-left.png");
+  background-position: left center;
+  -webkit-mask-image: linear-gradient(to right, #000 60%, transparent);
+  mask-image: linear-gradient(to right, #000 60%, transparent);
+}
+
+.mp-seller-right {
+  right: 0;
+  background-image: url("/images/market/seller-right.png");
+  background-position: right center;
+  -webkit-mask-image: linear-gradient(to left, #000 60%, transparent);
+  mask-image: linear-gradient(to left, #000 60%, transparent);
+}
+
+.mp-seller-text {
+  position: relative;
+  z-index: 1;
+}
+
+.mp-seller h2 {
+  margin: 0 0 8px;
+  color: #fff4e0;
+  font-family: Georgia, serif;
+  font-size: clamp(24px, 2.6vw, 40px);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.mp-seller p {
+  margin: 0 0 16px;
+  color: #fff4e0;
+  font-family: Georgia, serif;
+  font-size: clamp(13px, 1.3vw, 19px);
+}
+
+.mp-seller button {
+  padding: 13px 34px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f2d27d, #c9962f);
+  color: #073e40;
+  font-family: Georgia, serif;
+  font-size: clamp(14px, 1.2vw, 18px);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mp-seller button:hover {
+  filter: brightness(1.07);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1280px) {
+  .mp-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mp-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mp-vendor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 800px) {
+  .ev-hero.mp-hero { height: 250px; }
+  .mp-hero .ev-hero-text { left: 20px; max-width: 90%; }
+  .mp-hero .ev-hero-text p br { display: none; }
+  .mp-hero .ev-hero-dancer { width: 85%; opacity: .3; }
+  .mp-hero .ev-hero-lamp { opacity: .35; }
+  .mp-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
+  .mp-vendor-grid { grid-template-columns: minmax(0, 1fr); }
+  .mp-viewall { position: static; margin-top: 8px; }
+  .mp-heading h2 { white-space: normal; text-align: center; }
+  .mp-seller-art { opacity: .35; }
+}
+
+/* softer left fade so the Nataraja ring stays visible */
+.mp-hero .ev-hero-dancer {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%);
+  mask-image: linear-gradient(to right, transparent, #000 22%);
+}

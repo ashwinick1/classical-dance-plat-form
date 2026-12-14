@@ -20,6 +20,8 @@ import EventsPage from "./EventsPage";
 import ArtistsPage from "./ArtistsPage";
 import DanceFormsPage from "./DanceFormsPage";
 import DanceFormDetailPage from "./DanceFormDetailPage";
+import AcademiesPage from "./AcademiesPage";
+import MarketplacePage from "./MarketplacePage";
 import SiteFooter from "./SiteFooter";
 
 import "./App.css";
@@ -100,8 +102,8 @@ function Header() {
           <Link to="/dance-forms" onClick={closeMenu}>Dance Forms <ChevronDown size={13} /></Link>
           <Link to="/events" onClick={closeMenu}>Events <ChevronDown size={13} /></Link>
           <Link to="/artists" onClick={closeMenu}>Artists</Link>
-          <a href="#academies" onClick={closeMenu}>Academies</a>
-          <a href="#marketplace" onClick={closeMenu}>Marketplace <ChevronDown size={13} /></a>
+          <Link to="/academies" onClick={closeMenu}>Academies</Link>
+          <Link to="/marketplace" onClick={closeMenu}>Marketplace <ChevronDown size={13} /></Link>
           <a href="#learn" onClick={closeMenu}>Knowledge Centre <ChevronDown size={13} /></a>
         </div>
 
@@ -388,6 +390,8 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/events" element={<EventsPage />} />
         <Route path="/artists" element={<ArtistsPage />} />
+        <Route path="/academies" element={<AcademiesPage />} />
+        <Route path="/marketplace" element={<MarketplacePage />} />
         <Route path="/dance-forms" element={<DanceFormsPage />} />
         <Route path="/dance-forms/:slug" element={<DanceFormDetailPage />} />
       </Routes>

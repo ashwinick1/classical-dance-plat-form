@@ -12,7 +12,7 @@ import {
   Flower2
 } from "lucide-react";
 
-/* Shared header, hero and category bar used by the inner pages.
+/* Shared header, hero and category bar used by the Events and Artists pages.
    Styles live in EventsPage.css (classes starting with ev-). */
 
 export function PageHeader({ active }) {
@@ -47,8 +47,8 @@ export function PageHeader({ active }) {
           </div>
           <Link className={cls("events")} to="/events" onClick={close}>Events</Link>
           <Link className={cls("artists")} to="/artists" onClick={close}>Artists</Link>
-          <a href="/#academies" onClick={close}>Academies</a>
-          <a href="/#marketplace" onClick={close}>Marketplace</a>
+          <Link className={cls("academies")} to="/academies" onClick={close}>Academies</Link>
+          <Link className={cls("marketplace")} to="/marketplace" onClick={close}>Marketplace</Link>
           <a href="/#learn" onClick={close}>Knowledge Centre <ChevronDown size={14} /></a>
         </div>
 
@@ -75,9 +75,9 @@ export function PageHeader({ active }) {
   );
 }
 
-export function PageHero({ title, lines, flat = false }) {
+export function PageHero({ title, lines, flat = false, className = "" }) {
   return (
-    <section className={`ev-hero ${flat ? "ev-hero-flat" : ""}`}>
+    <section className={`ev-hero ${flat ? "ev-hero-flat" : ""} ${className}`}>
       <div className="ev-hero-lamp" />
       <div className="ev-hero-dancer" />
 

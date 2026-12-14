@@ -1,0 +1,432 @@
+/* =========================================
+   ACADEMIES PAGE  (classes start with ac-)
+   Header, hero and footer reuse shared styles
+========================================= */
+
+.ev-hero.ac-hero {
+  height: clamp(190px, 18vw, 250px);
+  padding-bottom: 20px;
+}
+
+.ac-hero .ev-hero-text h1 em {
+  color: var(--gold-light);
+  font-weight: 700;
+}
+
+.ac-hero .ev-hero-text p {
+  font-size: clamp(13px, 1.3vw, 20px);
+}
+
+/* search bar overlapping the hero */
+.ac-search-wrap {
+  position: relative;
+  z-index: 3;
+  max-width: 980px;
+  margin: -26px auto 0;
+  padding: 0 clamp(16px, 3vw, 40px);
+}
+
+.ac-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(7, 63, 64, .18);
+  color: #6b6b63;
+}
+
+.ac-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font-size: 15px;
+}
+
+/* buttons */
+.ac-primary {
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--maroon);
+  color: #fff4e0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ac-search .ac-primary {
+  background: linear-gradient(180deg, #f2d27d, #c9962f);
+  color: #073e40;
+  padding: 10px 24px;
+  font-size: 14px;
+}
+
+.ac-primary:hover { filter: brightness(1.12); }
+
+.ac-secondary {
+  padding: 8px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--maroon-dark);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ac-secondary:hover { background: #fff3d6; }
+
+/* layout */
+.ac-main {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 18px clamp(16px, 2.4vw, 40px) 18px;
+}
+
+.ac-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ac-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--maroon-dark);
+}
+
+.ac-select select {
+  appearance: none;
+  padding: 8px 32px 8px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--maroon-dark);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ac-select svg {
+  position: absolute;
+  right: 11px;
+  pointer-events: none;
+}
+
+.ac-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border: 0;
+  background: none;
+  color: #9b2725;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* headings */
+.ac-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2vw, 30px);
+  padding: clamp(18px, 2.2vw, 30px) 0 8px;
+}
+
+.ac-heading h2 {
+  margin: 0;
+  color: var(--maroon);
+  font-family: Georgia, serif;
+  font-size: clamp(21px, 2.1vw, 32px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ac-line {
+  flex: 0 1 clamp(40px, 9vw, 130px);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+
+.ac-line:last-child {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.ac-count {
+  margin: 0 0 12px;
+  color: #5b5b55;
+  font-size: 13px;
+  text-align: center;
+}
+
+.ac-empty {
+  padding: 26px 16px;
+  border: 1px dashed var(--gold);
+  border-radius: 10px;
+  background: #fff;
+  color: #5b5b55;
+  text-align: center;
+}
+
+/* academy cards */
+.ac-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 22px);
+}
+
+.ac-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(7, 63, 64, .1);
+}
+
+.ac-card-img {
+  position: relative;
+  display: flex;
+  height: clamp(110px, 10vw, 150px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #f7e3b2;
+  font-family: Georgia, serif;
+  font-size: 22px;
+}
+
+.ac-card-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ac-mode {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 250, 241, .92);
+  color: var(--maroon-dark);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+}
+
+.ac-card-body {
+  padding: 12px 14px 14px;
+}
+
+.ac-card-body h3 {
+  margin: 0 0 6px;
+  color: var(--maroon-dark);
+  font-family: Georgia, serif;
+  font-size: clamp(15px, 1.25vw, 18px);
+}
+
+.ac-meta,
+.ac-forms {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 4px;
+  color: #4b4b46;
+  font-size: 13px;
+}
+
+.ac-rating {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0 12px;
+  color: #e0a21a;
+  font-size: 13px;
+}
+
+.ac-rating strong { color: var(--maroon-dark); }
+.ac-rating > span { color: #8a8a82; }
+
+.ac-rating .ac-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e1f5ee;
+  color: #085041;
+  font-size: 12px;
+}
+
+.ac-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* courses */
+.ac-courses {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 20px);
+  margin-top: 10px;
+}
+
+.ac-course {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(7, 63, 64, .08);
+  color: var(--gold);
+}
+
+.ac-course h3 {
+  margin: 6px 0 6px;
+  color: var(--maroon-dark);
+  font-family: Georgia, serif;
+  font-size: clamp(14px, 1.2vw, 17px);
+}
+
+.ac-course p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 8px;
+  color: #4b4b46;
+  font-size: 13px;
+}
+
+.ac-course strong {
+  color: var(--maroon);
+}
+
+/* register banner */
+.ac-register {
+  margin-top: 14px;
+  padding: clamp(26px, 3.2vw, 46px) 20px;
+  background: linear-gradient(90deg, #053a3a, #0a5a55 50%, #053a3a);
+  text-align: center;
+}
+
+.ac-register h2 {
+  margin: 0 0 8px;
+  color: #fff4e0;
+  font-family: Georgia, serif;
+  font-size: clamp(24px, 2.4vw, 38px);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ac-register p {
+  margin: 0 0 16px;
+  color: #fff4e0;
+  font-family: Georgia, serif;
+  font-size: clamp(13px, 1.2vw, 18px);
+}
+
+.ac-register button {
+  padding: 12px 32px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f2d27d, #c9962f);
+  color: #073e40;
+  font-family: Georgia, serif;
+  font-size: clamp(14px, 1.2vw, 18px);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* enquiry popup */
+.ac-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(7, 40, 40, .6);
+}
+
+.ac-modal {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 22px;
+  border-radius: 12px;
+  background: var(--cream);
+}
+
+.ac-modal h3 {
+  margin: 0 0 14px;
+  padding-right: 28px;
+  color: var(--maroon-dark);
+  font-family: Georgia, serif;
+  font-size: 19px;
+}
+
+.ac-modal form {
+  display: grid;
+  gap: 10px;
+}
+
+.ac-modal input,
+.ac-modal select,
+.ac-modal textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.ac-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f1e5c8;
+  color: var(--maroon-dark);
+  cursor: pointer;
+}
+
+.ac-sent {
+  margin: 0 0 14px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* responsive */
+@media (max-width: 1050px) {
+  .ac-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ac-courses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .ev-hero.ac-hero { height: 210px; }
+  .ac-search { padding-left: 12px; }
+  .ac-search .ac-primary { padding: 9px 14px; }
+  .ac-grid { grid-template-columns: minmax(0, 1fr); }
+  .ac-courses { grid-template-columns: minmax(0, 1fr); }
+  .ac-heading h2 { white-space: normal; text-align: center; }
+}

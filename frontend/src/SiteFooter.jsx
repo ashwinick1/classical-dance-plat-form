@@ -31,11 +31,11 @@ export default function SiteFooter() {
           <Link to="/events">Events</Link>
         </div>
 
-        <div className="footer-column" id="academies">
+        <div className="footer-column">
           <h4>Explore</h4>
           <Link to="/artists">Artists</Link>
-          <a href="/#academies">Academies</a>
-          <a href="/#marketplace">Marketplace</a>
+          <Link to="/academies">Academies</Link>
+          <Link to="/marketplace">Marketplace</Link>
           <a href="/#learn">Knowledge Centre</a>
         </div>
 
@@ -46,7 +46,7 @@ export default function SiteFooter() {
           <p><Mail size={15} /> {CONTACT.email}</p>
         </div>
 
-        <div className="footer-column" id="marketplace">
+        <div className="footer-column">
           <h4>Follow Us</h4>
           <div className="social-links">
             <a href="/" aria-label="YouTube">YT</a>
