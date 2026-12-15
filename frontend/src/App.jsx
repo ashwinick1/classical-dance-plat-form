@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route, Link, useLocation } from "react-router-dom";
+import { Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
 import {
   MapPin,
   CircleHelp,
@@ -21,6 +21,7 @@ import ArtistsPage from "./ArtistsPage";
 import DanceFormsPage from "./DanceFormsPage";
 import DanceFormDetailPage from "./DanceFormDetailPage";
 import AcademiesPage from "./AcademiesPage";
+import LoginPage from "./LoginPage";
 import MarketplacePage from "./MarketplacePage";
 import SiteFooter from "./SiteFooter";
 
@@ -88,6 +89,7 @@ const learningItems = [
 
 function Header() {
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const navigate = useNavigate();
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -107,7 +109,7 @@ function Header() {
           <a href="#learn" onClick={closeMenu}>Knowledge Centre <ChevronDown size={13} /></a>
         </div>
 
-        <button type="button" className="nav-login">
+        <button type="button" className="nav-login" onClick={() => { closeMenu(); navigate("/login"); }}>
           <span className="nav-login-icon"><UserRound size={18} /></span>
           <span className="nav-login-text">Login / Register</span>
         </button>
@@ -391,6 +393,8 @@ export default function App() {
         <Route path="/events" element={<EventsPage />} />
         <Route path="/artists" element={<ArtistsPage />} />
         <Route path="/academies" element={<AcademiesPage />} />
+        <Route path="/login" element={<LoginPage start="login" />} />
+        <Route path="/register" element={<LoginPage start="register" />} />
         <Route path="/marketplace" element={<MarketplacePage />} />
         <Route path="/dance-forms" element={<DanceFormsPage />} />
         <Route path="/dance-forms/:slug" element={<DanceFormDetailPage />} />

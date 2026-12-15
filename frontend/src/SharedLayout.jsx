@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { DANCE_FORMS } from "./danceFormsData";
 import {
   Search,
@@ -17,6 +17,7 @@ import {
 
 export function PageHeader({ active }) {
   const [open, setOpen] = React.useState(false);
+  const navigate = useNavigate();
   const close = () => setOpen(false);
   const cls = (name) => (active === name ? "active" : undefined);
 
@@ -55,7 +56,7 @@ export function PageHeader({ active }) {
         <div className="ev-nav-actions">
           <button type="button" aria-label="Search"><Search size={20} /></button>
           <button type="button" aria-label="Notifications"><Bell size={20} /></button>
-          <button type="button" className="ev-login">
+          <button type="button" className="ev-login" onClick={() => { close(); navigate("/login"); }}>
             <span className="ev-login-icon"><UserRound size={20} /></span>
             Login / Register
           </button>
