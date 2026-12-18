@@ -25,7 +25,7 @@
   flex-direction: column;
   gap: 18px;
   padding: clamp(24px, 3vw, 40px);
-  background: linear-gradient(160deg, #064b4b, #0a6a68);
+  background: linear-gradient(160deg, var(--site-primary, #064b4b), var(--site-primary-mid, #0a6a68));
   color: #fff4e0;
 }
 
@@ -232,8 +232,8 @@
   padding: 13px 20px;
   border: 0;
   border-radius: 9px;
-  background: linear-gradient(180deg, #f2d27d, #c9962f);
-  color: #073e40;
+  background: linear-gradient(180deg, var(--site-secondary-light, #f2d27d), #c9962f);
+  color: var(--site-primary-dark, #073e40);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;

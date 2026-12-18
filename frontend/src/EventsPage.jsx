@@ -16,10 +16,21 @@ import {
   Ticket,
   PenLine,
   Star,
-  Check
+  Check,
+  Music,
+  Heart,
+  Award,
+  Mic,
+  Video,
+  Sparkles,
+  Globe,
+  BookOpen,
+  GraduationCap,
+  Palette
 } from "lucide-react";
 
-import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { api } from "./api";
 import { PageHeader, PageHero, CategoryBar } from "./SharedLayout";
 import SiteFooter from "./SiteFooter";
 
@@ -29,127 +40,9 @@ import "./EventsPage.css";
    DATA  (images live in public/images/)
 ===================================== */
 
-const EVENTS = [
-  {
-    id: 1,
-    title: "Bharatanatyam Natya Festival 2027",
-    type: "Festival",
-    dance: "Bharatanatyam",
-    start: "2027-03-14",
-    end: "2027-03-16",
-    venue: "Kalakshetra Auditorium",
-    city: "Chennai",
-    ticket: "Paid",
-    status: "upcoming",
-    image: "/images/events/ev-festival.png"
-  },
-  {
-    id: 2,
-    title: "Kathak Intensive Workshop",
-    type: "Workshop",
-    dance: "Kathak",
-    start: "2027-04-05",
-    end: "2027-04-05",
-    venue: "Nritya Academy",
-    city: "Bengaluru",
-    ticket: "Paid",
-    status: "upcoming",
-    image: "/images/events/ev-workshop.png"
-  },
-  {
-    id: 3,
-    title: "Odissi Evening by Ranjana Das",
-    type: "Performance",
-    dance: "Odissi",
-    start: "2027-04-20",
-    end: "2027-04-20",
-    venue: "Music Academy",
-    city: "Chennai",
-    ticket: "Paid",
-    status: "upcoming",
-    image: "/images/events/ev-performance.png"
-  },
-  {
-    id: 4,
-    title: "All India Classical Dance Competition",
-    type: "Competition",
-    dance: "All Dance Forms",
-    start: "2027-04-26",
-    end: "2027-04-27",
-    venue: "Ravindra Bhavan",
-    city: "Bengaluru",
-    ticket: "Paid",
-    status: "upcoming",
-    image: "/images/events/ev-competition.png"
-  },
-  {
-    id: 5,
-    title: "Kuchipudi Arangetram of Divya Rao",
-    type: "Arangetram",
-    dance: "Kuchipudi",
-    start: "2027-05-02",
-    end: "2027-05-02",
-    venue: "Shilpakala Vedika",
-    city: "Hyderabad",
-    ticket: "Free",
-    status: "upcoming",
-    image: "/images/events/ev-performance.png"
-  },
-  {
-    id: 6,
-    title: "Online Mohiniyattam Masterclass",
-    type: "Online",
-    dance: "Mohiniyattam",
-    start: "2027-05-10",
-    end: "2027-05-10",
-    venue: "Live on Zoom",
-    city: "Online",
-    ticket: "Free",
-    status: "upcoming",
-    image: "/images/events/ev-workshop.png"
-  },
-  {
-    id: 7,
-    title: "Sattriya Dance Week",
-    type: "Festival",
-    dance: "Sattriya",
-    start: "2026-12-08",
-    end: "2026-12-14",
-    venue: "Srimanta Sankardeva Kalakshetra",
-    city: "Guwahati",
-    ticket: "Free",
-    status: "ongoing",
-    image: "/images/events/ev-festival.png"
-  },
-  {
-    id: 8,
-    title: "Manipuri Raas Leela Showcase",
-    type: "Performance",
-    dance: "Manipuri",
-    start: "2026-11-20",
-    end: "2026-11-20",
-    venue: "Manipur State Kala Akademi",
-    city: "Imphal",
-    ticket: "Paid",
-    status: "past",
-    image: "/images/events/ev-performance.png"
-  },
-  {
-    id: 9,
-    title: "Kathakali Night",
-    type: "Performance",
-    dance: "Kathakali",
-    start: "2026-10-12",
-    end: "2026-10-12",
-    venue: "Kerala Kalamandalam",
-    city: "Thrissur",
-    ticket: "Paid",
-    status: "past",
-    image: "/images/events/ev-competition.png"
-  }
-];
+/* Events come from the admin panel (/api/content/events). */
 
-const DANCE_FORMS = [
+export const DANCE_FORMS = [
   "Bharatanatyam",
   "Kathak",
   "Kuchipudi",
@@ -160,26 +53,11 @@ const DANCE_FORMS = [
   "Sattriya"
 ];
 
-const EVENT_TYPES = [
-  "Festival",
-  "Competition",
-  "Performance",
-  "Workshop",
-  "Arangetram",
-  "Online"
-];
-
-const CITIES = Array.from(new Set(EVENTS.map((e) => e.city))).sort();
-
-const CATEGORY_TABS = [
-  { label: "All Events", key: "", Icon: CalendarDays },
-  { label: "Festivals", key: "Festival", Icon: Landmark },
-  { label: "Competitions", key: "Competition", Icon: Trophy },
-  { label: "Performances", key: "Performance", Icon: Theater },
-  { label: "Workshops", key: "Workshop", Icon: UsersRound },
-  { label: "Arangetram", key: "Arangetram", Icon: Flower2 },
-  { label: "Online Events", key: "Online", Icon: MonitorPlay }
-];
+// Icon names the admin can choose for an event category (keep in sync with EVENT_ICONS in AdminApp.jsx)
+const EVENT_ICONS = {
+  Landmark, Trophy, Theater, UsersRound, MonitorPlay, Flower2, CalendarDays, Music, Star, Heart,
+  Award, Ticket, Mic, Video, Sparkles, Globe, BookOpen, GraduationCap, Palette
+};
 
 const STATUS_TABS = [
   { key: "upcoming", label: "Upcoming" },
@@ -219,7 +97,7 @@ const SHORT_MONTHS = [
    HELPERS
 ===================================== */
 
-const parseDate = (iso) => {
+export const parseDate = (iso) => {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
 };
@@ -229,7 +107,50 @@ const shortDate = (iso) => {
   return `${SHORT_MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2, "0")}`;
 };
 
-function formatRange(start, end) {
+const todayIso = () => {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+};
+
+/* upcoming / ongoing / past, worked out from the dates every time the page opens */
+function statusOf(ev) {
+  if (!ev.start) return "upcoming";
+  const today = todayIso();
+  if (ev.end < today) return "past";
+  if (ev.start > today) return "upcoming";
+  return "ongoing";
+}
+
+/* turns a row from the API into what the page uses */
+export function normalise(e, categories = []) {
+  const cat = categories.find((c) => c.name === e.category);
+  const start = e.startDate ? e.startDate.slice(0, 10) : null;
+  const end = e.endDate ? e.endDate.slice(0, 10) : start;
+  const ev = {
+    id: e.id,
+    title: e.title,
+    type: e.category,
+    dance: e.danceForm || "",
+    start,
+    end,
+    venue: e.venue || e.location || "",
+    city: e.city || "",
+    ticket: e.isFree ? "Free" : "Paid",
+    price: e.isFree ? null : e.price,
+    image: e.imageUrl,
+    description: e.description,
+    organizer: e.organizer,
+    dateLabel: e.dateLabel,
+    linkUrl: e.linkUrl,
+    bookingMode: e.bookingMode || null,
+    bookingDefault: cat?.defaultBooking || "TICKETS"
+  };
+  ev.status = statusOf(ev);
+  return ev;
+}
+
+export function formatRange(start, end, fallback) {
+  if (!start) return fallback || "";
   const s = parseDate(start);
   if (start === end) return `${shortDate(start)}, ${s.getFullYear()}`;
   return `${shortDate(start)} – ${shortDate(end)}, ${parseDate(end).getFullYear()}`;
@@ -239,8 +160,8 @@ function matchesFilters(event, f) {
   if (f.dance && event.dance !== f.dance && event.dance !== "All Dance Forms") return false;
   if (f.type && event.type !== f.type) return false;
   if (f.city && event.city !== f.city) return false;
-  if (f.from && parseDate(event.end) < parseDate(f.from)) return false;
-  if (f.to && parseDate(event.start) > parseDate(f.to)) return false;
+  if (f.from && event.end && parseDate(event.end) < parseDate(f.from)) return false;
+  if (f.to && event.start && parseDate(event.start) > parseDate(f.to)) return false;
   if (f.free !== f.paid) {
     if (f.free && event.ticket !== "Free") return false;
     if (f.paid && event.ticket !== "Paid") return false;
@@ -252,7 +173,7 @@ function matchesFilters(event, f) {
    FILTER SIDEBAR
 ===================================== */
 
-function FilterPanel({ draft, setDraft, onApply, onClear }) {
+function FilterPanel({ draft, setDraft, onApply, onClear, cities, types }) {
   const update = (key) => (e) =>
     setDraft({
       ...draft,
@@ -276,7 +197,7 @@ function FilterPanel({ draft, setDraft, onApply, onClear }) {
       <label htmlFor="f-type">Event Type</label>
       <select id="f-type" value={draft.type} onChange={update("type")}>
         <option value="">All Event Types</option>
-        {EVENT_TYPES.map((t) => (
+        {types.map((t) => (
           <option key={t} value={t}>{t}</option>
         ))}
       </select>
@@ -284,7 +205,7 @@ function FilterPanel({ draft, setDraft, onApply, onClear }) {
       <label htmlFor="f-city">Location</label>
       <select id="f-city" value={draft.city} onChange={update("city")}>
         <option value="">All Locations</option>
-        {CITIES.map((c) => (
+        {cities.map((c) => (
           <option key={c} value={c}>{c}</option>
         ))}
       </select>
@@ -336,13 +257,21 @@ function FilterPanel({ draft, setDraft, onApply, onClear }) {
    EVENT CARD + LIST
 ===================================== */
 
+/* Book Tickets (with ticket count) or Register Now: the admin can choose per event, otherwise it follows the type */
+export const isTicketedEvent = (ev) =>
+  (ev.bookingMode || ev.bookingDefault || "TICKETS") === "TICKETS";
+
 function EventCard({ event }) {
-  const bookable = ["Festival", "Performance", "Arangetram"].includes(event.type);
+  const bookable = isTicketedEvent(event);
   const done = event.status === "past";
 
   return (
     <article className="ev-card">
-      <img src={event.image} alt={event.title} loading="lazy" />
+      {event.image ? (
+        <img src={event.image} alt={event.title} loading="lazy" />
+      ) : (
+        <div className="ev-card-noimg" aria-hidden="true"><CalendarDays size={40} strokeWidth={1.4} /></div>
+      )}
 
       <div className="ev-card-body">
         <span className="ev-tag">{event.type}</span>
@@ -350,26 +279,26 @@ function EventCard({ event }) {
 
         <p>
           <CalendarDays size={15} />
-          <span>{formatRange(event.start, event.end)}</span>
+          <span>{formatRange(event.start, event.end, event.dateLabel)}</span>
         </p>
         <p>
           <MapPin size={15} />
           <span>
             {event.venue}
-            {event.city === "Online" ? "" : `, ${event.city}`}
+            {event.city && event.city !== "Online" ? `, ${event.city}` : ""}
           </span>
         </p>
       </div>
 
       <div className="ev-card-actions">
-        <a href="#details" className="ev-btn ev-btn-light">
+        <Link to={`/events/${event.id}`} className="ev-btn ev-btn-light">
           View Details <ArrowRight size={15} />
-        </a>
+        </Link>
         {!done && (
-          <a href="#register" className="ev-btn ev-btn-dark">
+          <Link to={`/events/${event.id}#book`} className="ev-btn ev-btn-dark">
             {bookable ? <Ticket size={17} /> : <PenLine size={17} />}
             {bookable ? "Book Tickets" : "Register Now"}
-          </a>
+          </Link>
         )}
       </div>
     </article>
@@ -418,8 +347,12 @@ function Pagination({ page, pages, onChange }) {
    CALENDAR + HIGHLIGHTS
 ===================================== */
 
-function EventCalendar() {
-  const [view, setView] = React.useState({ year: 2027, month: 2 }); // March 2027
+function EventCalendar({ events }) {
+  const first = events.find((e) => e.start && e.status !== "past");
+  const [view, setView] = React.useState(() => {
+    const d = first ? parseDate(first.start) : new Date();
+    return { year: d.getFullYear(), month: d.getMonth() };
+  });
 
   const { year, month } = view;
   const firstDay = new Date(year, month, 1).getDay();
@@ -427,7 +360,8 @@ function EventCalendar() {
 
   const eventDays = React.useMemo(() => {
     const set = new Set();
-    EVENTS.forEach((e) => {
+    events.forEach((e) => {
+      if (!e.start) return;
       const s = parseDate(e.start);
       const en = parseDate(e.end);
       for (let d = new Date(s); d <= en; d.setDate(d.getDate() + 1)) {
@@ -435,7 +369,7 @@ function EventCalendar() {
       }
     });
     return set;
-  }, [year, month]);
+  }, [events, year, month]);
 
   const shift = (delta) => {
     const d = new Date(year, month + delta, 1);
@@ -514,6 +448,26 @@ export default function EventsPage() {
   const [status, setStatus] = React.useState("upcoming");
   const [page, setPage] = React.useState(1);
 
+  const [events, setEvents] = React.useState(null); // null = loading
+  const [loadError, setLoadError] = React.useState(false);
+  const [categories, setCategories] = React.useState([]);
+  const navigate = useNavigate();
+
+  React.useEffect(() => {
+    let cancelled = false;
+    api("/content/events")
+      .then((d) => {
+        if (cancelled) return;
+        setCategories(d.categories || []);
+        setEvents((d.events || []).map((e) => normalise(e, d.categories || [])));
+      })
+      .catch(() => { if (!cancelled) { setLoadError(true); setEvents([]); } });
+    return () => { cancelled = true; };
+  }, []);
+
+  const list = events || [];
+  const cities = Array.from(new Set(list.map((e) => e.city).filter(Boolean))).sort();
+
   const applyFilters = () => {
     setFilters(draft);
     setPage(1);
@@ -531,9 +485,10 @@ export default function EventsPage() {
     setPage(1);
   };
 
-  const visible = EVENTS.filter(
-    (e) => e.status === status && matchesFilters(e, filters)
-  ).sort((a, b) => parseDate(a.start) - parseDate(b.start));
+  const byDate = (a, b) => (a.start || "9999").localeCompare(b.start || "9999");
+  const visible = list
+    .filter((e) => e.status === status && matchesFilters(e, filters))
+    .sort(status === "past" ? (a, b) => byDate(b, a) : byDate);
 
   const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const current = Math.min(page, pages);
@@ -548,14 +503,18 @@ export default function EventsPage() {
         lines={["Discover, Participate & Celebrate", "Indian Classical Dance"]}
       />
       <CategoryBar
-        tabs={CATEGORY_TABS}
+        tabs={[
+          { label: "All Events", key: "", Icon: CalendarDays },
+          ...categories.map((c) => ({ label: c.label, key: c.name, Icon: EVENT_ICONS[c.icon] || CalendarDays }))
+        ]}
         activeKey={filters.type}
         onSelect={selectCategory}
         cta={{
           Icon: CalendarPlus,
           title: "Organize an Event",
           text: "Create, publish and manage your events",
-          href: "#organize"
+          href: "#organize",
+          onClick: () => navigate("/events/organize")
         }}
       />
 
@@ -565,6 +524,8 @@ export default function EventsPage() {
           setDraft={setDraft}
           onApply={applyFilters}
           onClear={clearFilters}
+          cities={cities}
+          types={categories.map((c) => c.name)}
         />
 
         <section className="ev-main">
@@ -590,14 +551,21 @@ export default function EventsPage() {
             </div>
           </div>
 
-          {pageItems.length === 0 ? (
+          {events === null ? (
+            <p className="ev-empty">Loading events...</p>
+          ) : loadError ? (
+            <p className="ev-empty">Events could not be loaded right now. Please try again in a little while.</p>
+          ) : pageItems.length === 0 ? (
             <p className="ev-empty">
               No {statusLabel.toLowerCase()} events match your filters.
             </p>
           ) : (
             <div className="ev-grid">
               {pageItems.map((event) => (
-                <EventCard key={event.id} event={event} />
+                <EventCard
+                  key={event.id}
+                  event={event}
+                />
               ))}
             </div>
           )}
@@ -606,11 +574,12 @@ export default function EventsPage() {
         </section>
 
         <div className="ev-side">
-          <EventCalendar />
+          <EventCalendar events={list} />
           <Highlights />
         </div>
       </main>
       <SiteFooter />
+
     </div>
   );
 }

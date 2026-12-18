@@ -10,39 +10,68 @@ import {
   Gem,
   Bell,
   Video,
+  Palette,
+  Music,
+  Mic,
+  Sparkles,
+  ShoppingBag,
+  Award,
+  Users,
+  MapPin,
+  Globe,
   X
 } from "lucide-react";
+
+import { api } from "./api";
 
 import { PageHeader, PageHero } from "./SharedLayout";
 import SiteFooter from "./SiteFooter";
 import "./EventsPage.css";
 import "./MarketplacePage.css";
 
-/* ---------- sample data (replace with API data later) ---------- */
+/* ---------- data: comes from the admin panel (/api/content/marketplace) ---------- */
 
-const CATEGORIES = [
-  { key: "costumes", title: "Dance Costumes", text: "Traditional costumes, stitching & custom designs", image: "/images/market/cat-costumes.png" },
-  { key: "jewellery", title: "Jewellery", text: "Temple jewellery, ornaments & accessories", image: "/images/market/cat-jewellery.png" },
-  { key: "accessories", title: "Dance Accessories", text: "Ghungroo, makeup & hair accessories", image: "/images/market/cat-accessories.png" },
-  { key: "rentals", title: "Costume Rentals", text: "Rent costumes & jewellery for performances", image: "/images/market/cat-rentals.png" },
-  { key: "venues", title: "Venues & Studios", text: "Auditoriums, halls & practice spaces", image: "/images/market/cat-venues.png" },
-  { key: "services", title: "Professional Services", text: "Photography, makeup, music & event services", image: "/images/market/cat-services.png" }
-];
+// Shown ONLY if the backend cannot be reached.
+const FALLBACK = {
+  categories: [
+    { id: 1, title: "Dance Costumes", text: "Traditional costumes, stitching & custom designs", imageUrl: "/images/market/cat-costumes.png" },
+    { id: 2, title: "Jewellery", text: "Temple jewellery, ornaments & accessories", imageUrl: "/images/market/cat-jewellery.png" },
+    { id: 3, title: "Dance Accessories", text: "Ghungroo, makeup & hair accessories", imageUrl: "/images/market/cat-accessories.png" },
+    { id: 4, title: "Costume Rentals", text: "Rent costumes & jewellery for performances", imageUrl: "/images/market/cat-rentals.png" },
+    { id: 5, title: "Venues & Studios", text: "Auditoriums, halls & practice spaces", imageUrl: "/images/market/cat-venues.png" },
+    { id: 6, title: "Professional Services", text: "Photography, makeup, music & event services", imageUrl: "/images/market/cat-services.png" }
+  ],
+  products: [
+    { id: 1, name: "Bharatanatyam Costume (Silk)", tag: "Costume", categoryId: 1, price: 8500, imageUrl: "/images/market/prod-costume.png" },
+    { id: 2, name: "Temple Jewellery Set", tag: "Jewellery", categoryId: 2, price: 4200, imageUrl: "/images/market/prod-jewellery.png" },
+    { id: 3, name: "Professional Ghungroo (100 Bells)", tag: "Accessory", categoryId: 3, price: 1800, imageUrl: "/images/market/prod-ghungroo.png" },
+    { id: 4, name: "Dance Makeup Kit (Classical)", tag: "Accessory", categoryId: 3, price: 2400, imageUrl: "/images/market/prod-makeup.png" },
+    { id: 5, name: "Hair Decoration Set (Jada & Flowers)", tag: "Accessory", categoryId: 3, price: 650, imageUrl: "/images/market/prod-hair.png" }
+  ],
+  vendors: [
+    { id: 1, name: "Natya Vastra", type: "Costumes & Rentals", rating: 4.8, reviews: 128, icon: "Shirt" },
+    { id: 2, name: "Abharana Arts", type: "Dance Jewellery", rating: 4.7, reviews: 95, icon: "Gem" },
+    { id: 3, name: "Nritya Accessories", type: "Accessories & Props", rating: 4.9, reviews: 67, icon: "Bell" },
+    { id: 4, name: "Ranga Studio", type: "Photography & Videography", rating: 4.8, reviews: 142, icon: "Video" }
+  ]
+};
 
-const PRODUCTS = [
-  { id: 1, name: "Bharatanatyam Costume (Silk)", tag: "Costume", category: "costumes", price: "₹ 8,500", image: "/images/market/prod-costume.png" },
-  { id: 2, name: "Temple Jewellery Set", tag: "Jewellery", category: "jewellery", price: "₹ 4,200", image: "/images/market/prod-jewellery.png" },
-  { id: 3, name: "Professional Ghungroo (100 Bells)", tag: "Accessory", category: "accessories", price: "₹ 1,800", image: "/images/market/prod-ghungroo.png" },
-  { id: 4, name: "Dance Makeup Kit (Classical)", tag: "Accessory", category: "accessories", price: "₹ 2,400", image: "/images/market/prod-makeup.png" },
-  { id: 5, name: "Hair Decoration Set (Jada & Flowers)", tag: "Accessory", category: "accessories", price: "₹ 650", image: "/images/market/prod-hair.png" }
-];
+// Icon names the admin can choose for a vendor (keep in sync with VENDOR_ICONS in AdminApp.jsx)
+const VENDOR_ICONS = { Shirt, Gem, Bell, Video, Palette, Music, Mic, Sparkles, ShoppingBag, Star, Heart, Award, Users, MapPin, Globe };
 
-const VENDORS = [
-  { id: 1, name: "Natya Vastra", type: "Costumes & Rentals", rating: "4.8", reviews: 128, Icon: Shirt, color: "#8a1f55" },
-  { id: 2, name: "Abharana Arts", type: "Dance Jewellery", rating: "4.7", reviews: 95, Icon: Gem, color: "#5f5a1f" },
-  { id: 3, name: "Nritya Accessories", type: "Accessories & Props", rating: "4.9", reviews: 67, Icon: Bell, color: "#0b5a55" },
-  { id: 4, name: "Ranga Studio", type: "Photography & Videography", rating: "4.8", reviews: 142, Icon: Video, color: "#7a2424" }
-];
+function useMarket() {
+  const [data, setData] = React.useState(null);
+  React.useEffect(() => {
+    let cancelled = false;
+    api("/content/marketplace")
+      .then((d) => { if (!cancelled) setData(d); })
+      .catch(() => { if (!cancelled) setData(FALLBACK); });
+    return () => { cancelled = true; };
+  }, []);
+  return data;
+}
+
+const rupees = (n) => (n == null ? "" : `₹ ${Number(n).toLocaleString("en-IN")}`);
 
 /* ---------- small pieces ---------- */
 
@@ -65,10 +94,10 @@ function CategoryCard({ item, active, onSelect }) {
     <button
       type="button"
       className={`mp-cat ${active ? "active" : ""}`}
-      onClick={() => onSelect(item.key)}
+      onClick={() => onSelect(item.id)}
       aria-pressed={active}
     >
-      <img src={item.image} alt={item.title} loading="lazy" />
+      {item.imageUrl && <img src={item.imageUrl} alt={item.title} loading="lazy" />}
       <span className="mp-cat-body">
         <span>
           <strong>{item.title}</strong>
@@ -84,7 +113,7 @@ function ProductCard({ product, liked, onLike }) {
   return (
     <article className="mp-product">
       <div className="mp-product-img">
-        <img src={product.image} alt={product.name} loading="lazy" />
+        {product.imageUrl && <img src={product.imageUrl} alt={product.name} loading="lazy" />}
         <button
           type="button"
           className={`mp-heart ${liked ? "on" : ""}`}
@@ -98,8 +127,8 @@ function ProductCard({ product, liked, onLike }) {
       <div className="mp-product-body">
         <h3>{product.name}</h3>
         <div className="mp-product-meta">
-          <span className="mp-chip">{product.tag}</span>
-          <span className="mp-price">{product.price}</span>
+          {product.tag ? <span className="mp-chip">{product.tag}</span> : <span />}
+          {product.price != null && <span className="mp-price">{rupees(product.price)}</span>}
         </div>
       </div>
     </article>
@@ -107,20 +136,22 @@ function ProductCard({ product, liked, onLike }) {
 }
 
 function VendorCard({ vendor }) {
-  const { Icon } = vendor;
+  const Icon = VENDOR_ICONS[vendor.icon] || Sparkles;
   return (
     <article className="mp-vendor">
-      <span className="mp-vendor-icon" style={{ background: vendor.color }}>
+      <span className="mp-vendor-icon" style={{ background: "var(--site-primary, #064b4b)" }}>
         <Icon size={30} strokeWidth={1.6} />
       </span>
       <div>
         <h3>{vendor.name}</h3>
         <p>{vendor.type}</p>
-        <div className="mp-rating">
-          <Star size={17} fill="currentColor" />
-          <strong>{vendor.rating}</strong>
-          <span>({vendor.reviews})</span>
-        </div>
+        {vendor.rating != null && (
+          <div className="mp-rating">
+            <Star size={17} fill="currentColor" />
+            <strong>{Number(vendor.rating).toFixed(1)}</strong>
+            {vendor.reviews != null && <span>({vendor.reviews})</span>}
+          </div>
+        )}
       </div>
     </article>
   );
@@ -136,8 +167,13 @@ export default function MarketplacePage() {
   const toggleLike = (id) =>
     setLiked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
-  const activeCat = CATEGORIES.find((c) => c.key === category);
-  const products = category ? PRODUCTS.filter((p) => p.category === category) : PRODUCTS;
+  const market = useMarket();
+  const CATEGORIES = market?.categories || [];
+  const PRODUCTS = market?.products || [];
+  const VENDORS = market?.vendors || [];
+
+  const activeCat = CATEGORIES.find((c) => c.id === category);
+  const products = category ? PRODUCTS.filter((p) => p.categoryId === category) : PRODUCTS;
 
   return (
     <div className="ev-page mp-page">
@@ -165,7 +201,7 @@ export default function MarketplacePage() {
           <Heading title="Browse by Category" />
           <div className="mp-cat-grid">
             {CATEGORIES.map((c) => (
-              <CategoryCard key={c.key} item={c} active={category === c.key} onSelect={selectCategory} />
+              <CategoryCard key={c.id} item={c} active={category === c.id} onSelect={selectCategory} />
             ))}
           </div>
         </section>
@@ -195,11 +231,11 @@ export default function MarketplacePage() {
                 <ProductCard key={p.id} product={p} liked={liked.includes(p.id)} onLike={toggleLike} />
               ))}
             </div>
-          ) : (
+          ) : market ? (
             <p className="mp-empty">
               No listings in this category yet. Vendors can add theirs by registering below.
             </p>
-          )}
+          ) : null}
         </section>
 
         <section>

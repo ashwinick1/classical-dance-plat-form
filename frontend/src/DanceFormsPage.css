@@ -41,7 +41,7 @@
 
 .df-intro p {
   margin: 0;
-  color: #282522;
+  color: var(--site-text, #282522);
   font-size: 15px;
   line-height: 1.65;
 }
@@ -90,7 +90,7 @@
   padding: 7px 16px;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: #fffaf2;
+  background: var(--site-card, #fffaf2);
   color: var(--maroon-dark);
   font-size: 14px;
   cursor: pointer;
@@ -103,7 +103,7 @@
 
 .df-chips button.active {
   border-color: transparent;
-  background: linear-gradient(180deg, #0b6460, #064b4b);
+  background: linear-gradient(180deg, var(--site-primary-mid, #0b6460), var(--site-primary, #064b4b));
   color: #fff;
   font-weight: 600;
 }
@@ -192,7 +192,7 @@
 .df-short {
   flex: 1;
   margin: 0 0 14px;
-  color: #282522;
+  color: var(--site-text, #282522);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -211,9 +211,9 @@
 .df-table-wrap {
   margin-top: 18px;
   overflow-x: auto;
-  border: 1px solid #c9aa65;
+  border: 1px solid var(--site-secondary, #c9aa65);
   border-radius: 12px;
-  background: #fffaf2;
+  background: var(--site-card, #fffaf2);
 }
 
 .df-glance table {
@@ -307,7 +307,7 @@
   padding: 14px 8px 14px 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fffaf2;
+  background: var(--site-card, #fffaf2);
 }
 
 .dd-toc h3 {
@@ -326,7 +326,7 @@
 }
 
 .dd-toc a:hover {
-  border-left-color: #c9aa65;
+  border-left-color: var(--site-secondary, #c9aa65);
   background: rgba(6, 75, 75, .06);
 }
 
@@ -347,7 +347,7 @@
 .dd-block h2 {
   margin: 0 0 12px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #c9aa65;
+  border-bottom: 1px solid var(--site-secondary, #c9aa65);
   color: var(--maroon);
   font-family: Georgia, serif;
   font-size: 24px;
@@ -355,7 +355,7 @@
 
 .dd-block p {
   margin: 0 0 10px;
-  color: #282522;
+  color: var(--site-text, #282522);
   font-size: 15px;
   line-height: 1.7;
 }
@@ -374,7 +374,7 @@
   flex: 0 0 min(36%, 190px);
   width: min(36%, 190px);
   aspect-ratio: 1 / 1.05;
-  border: 1px solid #c9aa65;
+  border: 1px solid var(--site-secondary, #c9aa65);
   border-radius: 12px;
   object-fit: cover;
   object-position: center top;
@@ -390,7 +390,7 @@
   position: relative;
   margin: 0 0 9px;
   padding-left: 22px;
-  color: #282522;
+  color: var(--site-text, #282522);
   font-size: 15px;
   line-height: 1.6;
 }
@@ -403,7 +403,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #c9aa65;
+  background: var(--site-secondary, #c9aa65);
 }
 
 .dd-chips {
@@ -415,7 +415,7 @@
 
 .dd-chips span {
   padding: 6px 14px;
-  border: 1px solid #c9aa65;
+  border: 1px solid var(--site-secondary, #c9aa65);
   border-radius: 18px;
   background: #f6ecd6;
   color: var(--maroon-dark);
@@ -446,7 +446,7 @@
 }
 
 .dd-person span {
-  color: #282522;
+  color: var(--site-text, #282522);
   font-size: 13.5px;
   line-height: 1.45;
 }
@@ -464,9 +464,9 @@
   align-items: center;
   gap: 10px;
   padding: 12px 16px;
-  border: 1px solid #c9aa65;
+  border: 1px solid var(--site-secondary, #c9aa65);
   border-radius: 12px;
-  background: #fffaf2;
+  background: var(--site-card, #fffaf2);
   color: var(--maroon);
   font-family: Georgia, serif;
   font-size: 18px;
@@ -522,7 +522,7 @@
 
 .dd-facts dd {
   margin: 2px 0 0;
-  color: #282522;
+  color: var(--site-text, #282522);
   font-size: 14.5px;
   line-height: 1.4;
 }
@@ -538,7 +538,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid #c9aa65;
+  border: 1px solid var(--site-secondary, #c9aa65);
   border-radius: 10px;
   background: linear-gradient(180deg, #fffaf0, #fbefd6);
   color: var(--maroon-dark);

@@ -353,7 +353,7 @@
   overflow: hidden;
   margin-top: 12px;
   padding: clamp(28px, 3.4vw, 50px) 20px;
-  background: linear-gradient(90deg, #053a3a, #0a5a55 50%, #053a3a);
+  background: linear-gradient(90deg, var(--site-primary-dark, #053a3a), #0a5a55 50%, var(--site-primary-dark, #053a3a));
   text-align: center;
 }
 
@@ -408,8 +408,8 @@
   padding: 13px 34px;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(180deg, #f2d27d, #c9962f);
-  color: #073e40;
+  background: linear-gradient(180deg, var(--site-secondary-light, #f2d27d), #c9962f);
+  color: var(--site-primary-dark, #073e40);
   font-family: Georgia, serif;
   font-size: clamp(14px, 1.2vw, 18px);
   font-weight: 700;

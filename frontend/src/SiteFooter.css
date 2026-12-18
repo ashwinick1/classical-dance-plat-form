@@ -1,7 +1,7 @@
 /* SHARED SITE FOOTER (used on every page via SiteFooter.jsx) */
 .site-footer {
   width: 100%;
-  background: #064b4b;
+  background: var(--site-primary, #064b4b);
   color: #fff;
 }
 
@@ -19,7 +19,7 @@
   min-height: 112px;
   align-items: center;
   justify-content: flex-start;
-  border-right: 1px solid #c9aa65;
+  border-right: 1px solid var(--site-secondary, #c9aa65);
 }
 
 .footer-logo .logo-placeholder {
@@ -48,7 +48,7 @@
 }
 
 .footer-column a:hover {
-  color: #f2d27d;
+  color: var(--site-secondary-light, #f2d27d);
 }
 
 .footer-column p {
@@ -85,7 +85,7 @@
 
 .social-links a:hover {
   background: #c49a45;
-  color: #064b4b;
+  color: var(--site-primary, #064b4b);
 }
 
 .footer-bottom {
@@ -95,7 +95,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px clamp(24px, 5vw, 76px);
-  border-top: 1px solid #c9aa65;
+  border-top: 1px solid var(--site-secondary, #c9aa65);
   color: #fff;
   font-size: 11px;
 }

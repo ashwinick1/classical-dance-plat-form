@@ -52,9 +52,9 @@
   min-width: 0;
   height: 176px;
   overflow: hidden;
-  border: 1px solid #c9aa65;
+  border: 1px solid var(--site-secondary, #c9aa65);
   border-radius: 14px;
-  background: linear-gradient(135deg, #053a3a 0%, #064b4b 55%, #0a5e5a 100%);
+  background: linear-gradient(135deg, var(--site-primary-dark, #053a3a) 0%, var(--site-primary, #064b4b) 55%, #0a5e5a 100%);
   box-shadow: 0 4px 14px rgba(0, 65, 60, .22);
   color: #fff;
 }
@@ -81,7 +81,7 @@
 
 .ar-featured-text svg {
   margin-bottom: 4px;
-  color: #f2d27d;
+  color: var(--site-secondary-light, #f2d27d);
 }
 
 .ar-featured-text h3 {
@@ -110,7 +110,7 @@
   transform: translateY(-50%);
   border: 1px solid #d9c9a6;
   border-radius: 50%;
-  background: #fffaf2;
+  background: var(--site-card, #fffaf2);
   color: var(--maroon);
   box-shadow: 0 2px 8px rgba(0, 65, 60, .2);
   cursor: pointer;
@@ -181,7 +181,7 @@
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: 26px;
-  background: #fffaf2;
+  background: var(--site-card, #fffaf2);
 }
 
 .ar-tabs button {
@@ -200,7 +200,7 @@
 }
 
 .ar-tabs button.active {
-  background: linear-gradient(180deg, #0b6460, #064b4b);
+  background: linear-gradient(180deg, var(--site-primary-mid, #0b6460), var(--site-primary, #064b4b));
   color: #fff;
   font-weight: 600;
 }
@@ -280,7 +280,7 @@
 
 .ar-role {
   margin: 0 0 5px;
-  color: #282522;
+  color: var(--site-text, #282522);
   font-size: 13px;
   line-height: 1.3;
 }
@@ -290,7 +290,7 @@
   align-items: flex-start;
   gap: 5px;
   margin: 0 0 9px;
-  color: #282522;
+  color: var(--site-text, #282522);
   font-size: 12.5px;
   line-height: 1.3;
 }

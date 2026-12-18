@@ -1,6 +1,8 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DANCE_FORMS } from "./danceFormsData";
+import { useAuth } from "./AuthContext";
+import { SiteLogo } from "./SiteTheme";
 import {
   Search,
   Bell,
@@ -18,6 +20,7 @@ import {
 export function PageHeader({ active }) {
   const [open, setOpen] = React.useState(false);
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const close = () => setOpen(false);
   const cls = (name) => (active === name ? "active" : undefined);
 
@@ -25,11 +28,7 @@ export function PageHeader({ active }) {
     <header className="ev-header">
       <nav className={`ev-nav ${open ? "open" : ""}`}>
         <Link to="/" className="ev-brand" onClick={close}>
-          <span className="logo-placeholder">
-            LOGO
-            <br />
-            PLACEHOLDER
-          </span>
+          <SiteLogo />
         </Link>
 
         <div className="ev-nav-links">
@@ -56,10 +55,17 @@ export function PageHeader({ active }) {
         <div className="ev-nav-actions">
           <button type="button" aria-label="Search"><Search size={20} /></button>
           <button type="button" aria-label="Notifications"><Bell size={20} /></button>
-          <button type="button" className="ev-login" onClick={() => { close(); navigate("/login"); }}>
-            <span className="ev-login-icon"><UserRound size={20} /></span>
-            Login / Register
-          </button>
+          {user ? (
+            <button type="button" className="ev-login" onClick={() => { close(); logout(); navigate("/"); }}>
+              <span className="ev-login-icon"><UserRound size={20} /></span>
+              {user.name.split(" ")[0]} · Log out
+            </button>
+          ) : (
+            <button type="button" className="ev-login" onClick={() => { close(); navigate("/login"); }}>
+              <span className="ev-login-icon"><UserRound size={20} /></span>
+              Login / Register
+            </button>
+          )}
         </div>
 
         <button
@@ -120,7 +126,11 @@ export function CategoryBar({ tabs, activeKey, onSelect, cta }) {
         ))}
       </div>
 
-      <a className="ev-organize" href={cta.href}>
+      <a
+        className="ev-organize"
+        href={cta.href}
+        onClick={cta.onClick ? (e) => { e.preventDefault(); cta.onClick(); } : undefined}
+      >
         <cta.Icon size={46} strokeWidth={1.5} />
         <span>
           <strong>{cta.title}</strong>

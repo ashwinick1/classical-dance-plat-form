@@ -1,87 +1,66 @@
 import React from "react";
 import { Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  MapPin,
-  CircleHelp,
-  UserRound,
-  ChevronDown,
-  CalendarDays,
-  Trophy,
-  GraduationCap,
-  UsersRound,
-  BookOpen,
-  Handshake,
-  Layers,
-  Menu,
-  X
+  MapPin, UserRound, ChevronDown, CalendarDays, Trophy, GraduationCap, UsersRound, BookOpen,
+  Handshake, Layers, Menu, X, Music, Star, Heart, Globe, Award, Ticket, Video, Mic, Sparkles,
+  Palette, ShoppingBag, Users, Image as ImageIcon
 } from "lucide-react";
 
 import EventsPage from "./EventsPage";
+import { EventDetailPage, OrganizeEventPage } from "./EventPages";
 import ArtistsPage from "./ArtistsPage";
 import DanceFormsPage from "./DanceFormsPage";
 import DanceFormDetailPage from "./DanceFormDetailPage";
 import AcademiesPage from "./AcademiesPage";
 import LoginPage from "./LoginPage";
+import AdminApp from "./AdminApp";
+import { AuthProvider, useAuth } from "./AuthContext";
+import { api } from "./api";
+import { SiteThemeProvider, SiteLogo } from "./SiteTheme";
+import { HOME_DEFAULTS, HOME_TEXT } from "./homeDefaults";
 import MarketplacePage from "./MarketplacePage";
 import SiteFooter from "./SiteFooter";
 
 import "./App.css";
+import "./HomeDynamic.css";
 
-// Eight Indian classical dance forms (images live in public/images/dance/)
-const danceForms = [
-  { name: "Bharatanatyam", image: "/images/dance/bharatanatyam.png" },
-  { name: "Kathak", image: "/images/dance/kathak.png" },
-  { name: "Kuchipudi", image: "/images/dance/kuchipudi.png" },
-  { name: "Odissi", image: "/images/dance/odissi.png" },
-  { name: "Kathakali", image: "/images/dance/kathakali.png" },
-  { name: "Mohiniyattam", image: "/images/dance/mohiniyattam.png" },
-  { name: "Manipuri", image: "/images/dance/manipuri.png" },
-  { name: "Sattriya", image: "/images/dance/sattriya.png" }
-];
+// Icon names the admin can choose from (keep in sync with ICON_NAMES in AdminApp.jsx)
+const ICONS = {
+  CalendarDays, Trophy, GraduationCap, UsersRound, BookOpen, Handshake, Layers, Music, Star, Heart,
+  Globe, Award, Ticket, Video, Mic, Sparkles, Palette, ShoppingBag, Users, MapPin, Image: ImageIcon
+};
+const iconFor = (name) => ICONS[name] || Sparkles;
 
-// Upcoming events (images live flat in public/images/)
-const events = [
-  {
-    type: "Festival",
-    title: "Classical Dance Festival 2027",
-    date: "Mar 14 – Mar 16, 2027",
-    location: "Kalakshetra Auditorium, Chennai",
-    image: "/images/event-festival.png"
-  },
-  {
-    type: "Competition",
-    title: "All India Classical Dance Competition",
-    date: "Apr 05, 2027",
-    location: "Ravindra Bhavan, Bengaluru",
-    image: "/images/event-competition.png"
-  },
-  {
-    type: "Workshop",
-    title: "Bharatanatyam Masterclass",
-    date: "Apr 12 – Apr 13, 2027",
-    location: "Nritya Arangam, Hyderabad",
-    image: "/images/event-workshop.png"
-  }
-];
+// Text with line breaks: "a\nb" -> a<br/>b
+function Lines({ text }) {
+  const parts = String(text || "").split("\n");
+  return parts.map((p, i) => (
+    <React.Fragment key={i}>{i > 0 && <br />}{p}</React.Fragment>
+  ));
+}
 
-// Learning resources
-const learningItems = [
-  {
-    title: "Performance Videos",
-    description: "Watch curated performances and highlights.",
-    image: "/images/learn-videos.png"
-  },
-  {
-    title: "Articles & Insights",
-    description: "Read about history, techniques and traditions.",
-    image: "/images/learn-articles.png"
-  },
-  {
-    title: "Photo Gallery",
-    description: "Explore moments from performances and events.",
-    image: "/images/learn-gallery.png"
-  }
-];
+// A card that becomes a link only when the admin gave it a link
+function Wrap({ to, className, children }) {
+  if (!to) return <div className={className}>{children}</div>;
+  if (to.startsWith("/")) return <Link className={className} to={to}>{children}</Link>;
+  return <a className={className} href={to} target="_blank" rel="noopener noreferrer">{children}</a>;
+}
+
+// Loads the home page content from the backend (managed in the admin panel).
+// If the backend cannot be reached, the built-in defaults are shown instead.
+function useHomeContent() {
+  const [content, setContent] = React.useState(null);
+  React.useEffect(() => {
+    let cancelled = false;
+    api("/content/home")
+      .then((d) => { if (!cancelled) setContent(d); })
+      .catch(() => { if (!cancelled) setContent(HOME_DEFAULTS); });
+    return () => { cancelled = true; };
+  }, []);
+  return content;
+}
+
+const text = (c, key) => c.settings?.[key] || HOME_TEXT[key];
 
 // =====================================
 // HEADER
@@ -90,13 +69,14 @@ const learningItems = [
 function Header() {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <header className="site-header">
       <nav className={`main-navigation ${menuOpen ? "open" : ""}`}>
         <a className="nav-logo" href="#home" onClick={closeMenu}>
-          <span className="logo-placeholder">LOGO<br />PLACEHOLDER</span>
+          <SiteLogo />
         </a>
 
         <div className="nav-links">
@@ -107,12 +87,20 @@ function Header() {
           <Link to="/academies" onClick={closeMenu}>Academies</Link>
           <Link to="/marketplace" onClick={closeMenu}>Marketplace <ChevronDown size={13} /></Link>
           <a href="#learn" onClick={closeMenu}>Knowledge Centre <ChevronDown size={13} /></a>
+          {user?.role === "ADMIN" && <Link to="/admin" onClick={closeMenu}>Admin Panel</Link>}
         </div>
 
-        <button type="button" className="nav-login" onClick={() => { closeMenu(); navigate("/login"); }}>
-          <span className="nav-login-icon"><UserRound size={18} /></span>
-          <span className="nav-login-text">Login / Register</span>
-        </button>
+        {user ? (
+          <button type="button" className="nav-login" onClick={() => { closeMenu(); logout(); }}>
+            <span className="nav-login-icon"><UserRound size={18} /></span>
+            <span className="nav-login-text">{user.name.split(" ")[0]} · Log out</span>
+          </button>
+        ) : (
+          <button type="button" className="nav-login" onClick={() => { closeMenu(); navigate("/login"); }}>
+            <span className="nav-login-icon"><UserRound size={18} /></span>
+            <span className="nav-login-text">Login / Register</span>
+          </button>
+        )}
 
         <button
           type="button"
@@ -149,17 +137,45 @@ function SectionHeading({ title, subtitle }) {
 }
 
 // =====================================
-// HERO BANNER
+// HERO BANNER  (one image, or a slideshow when the admin adds several)
 // =====================================
 
-function Hero() {
+function Hero({ banners }) {
+  const [index, setIndex] = React.useState(0);
+  const count = banners.length;
+
+  React.useEffect(() => {
+    if (count < 2) return undefined;
+    const t = setInterval(() => setIndex((i) => (i + 1) % count), 5000);
+    return () => clearInterval(t);
+  }, [count]);
+
+  if (count === 0) return <section className="hero-banner hero-empty" id="home" />;
+  const current = banners[index % count];
+  const image = (
+    <img
+      src={current.imageUrl}
+      alt={current.altText || current.title || "Banner"}
+      className="hero-banner-image"
+    />
+  );
+
   return (
     <section className="hero-banner" id="home">
-      <img
-        src="/images/classical-dance-banner.png"
-        alt="Celebrating India's Classical Dance Heritage"
-        className="hero-banner-image"
-      />
+      {current.linkUrl ? <Wrap to={current.linkUrl} className="hero-link">{image}</Wrap> : image}
+      {count > 1 && (
+        <div className="hero-dots">
+          {banners.map((b, i) => (
+            <button
+              type="button"
+              key={b.id}
+              className={i === index % count ? "on" : ""}
+              onClick={() => setIndex(i)}
+              aria-label={`Show banner ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -168,44 +184,20 @@ function Hero() {
 // QUICK LINKS
 // =====================================
 
-function QuickLinks() {
-  const items = [
-    {
-      Icon: CalendarDays,
-      title: "Events & Festivals",
-      description: <>Performances, celebrations<br />and cultural gatherings</>
-    },
-    {
-      Icon: Trophy,
-      title: "Competitions",
-      description: <>Participate and showcase<br />your talent</>
-    },
-    {
-      Icon: GraduationCap,
-      title: "Workshops & Masterclasses",
-      description: <>Learn from renowned experts</>
-    },
-    {
-      Icon: UsersRound,
-      title: "Academy Programs",
-      description: <>Courses, training<br />and certifications</>
-    },
-    {
-      Icon: BookOpen,
-      title: "Dance Heritage",
-      description: <>History, traditions<br />and insights</>
-    }
-  ];
-
+function QuickLinks({ items }) {
+  if (!items.length) return null;
   return (
     <section className="homepage-quick-links">
-      {items.map(({ Icon, title, description }) => (
-        <div className="quick-link" key={title}>
-          <Icon size={34} strokeWidth={2.2} />
-          <strong>{title}</strong>
-          <span>{description}</span>
-        </div>
-      ))}
+      {items.map((item) => {
+        const Icon = iconFor(item.icon);
+        return (
+          <Wrap className="quick-link" key={item.id} to={item.linkUrl}>
+            <Icon size={34} strokeWidth={2.2} />
+            <strong>{item.title}</strong>
+            <span><Lines text={item.description} /></span>
+          </Wrap>
+        );
+      })}
     </section>
   );
 }
@@ -214,23 +206,21 @@ function QuickLinks() {
 // DANCE FORMS
 // =====================================
 
-function DanceForms() {
+function DanceForms({ items, content }) {
+  if (!items.length) return null;
   return (
     <section className="homepage-dance-section" id="dance">
-      <SectionHeading
-        title="The Eight Indian Classical Dance Forms"
-        subtitle="Explore the rich heritage, philosophy, technique and cultural significance of India's eight classical dance forms."
-      />
+      <SectionHeading title={text(content, "dance_title")} subtitle={text(content, "dance_subtitle")} />
 
       <div className="dance-grid">
-        {danceForms.map((dance) => (
+        {items.map((dance) => (
           <Link
             className="dance-card"
-            key={dance.name}
-            to={`/dance-forms/${dance.name.toLowerCase()}`}
+            key={dance.id}
+            to={dance.linkUrl && dance.linkUrl.startsWith("/") ? dance.linkUrl : `/dance-forms/${dance.title.toLowerCase()}`}
           >
-            <img src={dance.image} alt={dance.name} loading="lazy" />
-            <h3>{dance.name}</h3>
+            <img src={dance.imageUrl} alt={dance.title} loading="lazy" />
+            <h3>{dance.title}</h3>
           </Link>
         ))}
       </div>
@@ -242,37 +232,38 @@ function DanceForms() {
 // UPCOMING EVENTS
 // =====================================
 
-function UpcomingEvents() {
+function UpcomingEvents({ events, content }) {
   return (
     <section className="content-section events-section" id="events">
-      <SectionHeading
-        title="Upcoming Events"
-        subtitle="Competitions, performances, festivals, workshops and more from across India."
-      />
+      <SectionHeading title={text(content, "events_title")} subtitle={text(content, "events_subtitle")} />
 
-      <div className="events-grid">
-        {events.map((event) => (
-          <article className="event-card" key={event.title}>
-            <img src={event.image} alt={event.title} loading="lazy" />
+      {events.length === 0 ? (
+        <p className="empty-note">No upcoming events right now. Please check back soon.</p>
+      ) : (
+        <div className="events-grid">
+          {events.map((event) => (
+            <Wrap className="event-card" key={event.id} to={event.linkUrl}>
+              {event.imageUrl && <img src={event.imageUrl} alt={event.title} loading="lazy" />}
 
-            <div className="event-details">
-              <span className="event-category">{event.type}</span>
+              <div className="event-details">
+                <span className="event-category">{event.category}</span>
 
-              <h3>{event.title}</h3>
+                <h3>{event.title}</h3>
 
-              <p>
-                <CalendarDays size={14} />
-                <span>{event.date}</span>
-              </p>
+                <p>
+                  <CalendarDays size={14} />
+                  <span>{event.dateLabel}</span>
+                </p>
 
-              <p>
-                <MapPin size={14} />
-                <span>{event.location}</span>
-              </p>
-            </div>
-          </article>
-        ))}
-      </div>
+                <p>
+                  <MapPin size={14} />
+                  <span>{event.location}</span>
+                </p>
+              </div>
+            </Wrap>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -281,44 +272,23 @@ function UpcomingEvents() {
 // COMMUNITY
 // =====================================
 
-function Community() {
-  const items = [
-    {
-      Icon: GraduationCap,
-      title: "Learn with Experts",
-      description: <>Gain knowledge and skills<br />from experienced professionals</>
-    },
-    {
-      Icon: UsersRound,
-      title: "Showcase Your Talent",
-      description: <>Participate in events<br />and competitions</>
-    },
-    {
-      Icon: Handshake,
-      title: "Connect & Collaborate",
-      description: <>Build meaningful<br />community partnerships</>
-    },
-    {
-      Icon: Layers,
-      title: "Explore Knowledge",
-      description: <>Access curated resources<br />and learning materials</>
-    }
-  ];
-
+function Community({ items, content }) {
+  if (!items.length) return null;
   return (
     <section className="community-section" id="artists">
-      <SectionHeading
-        title="A Unified Platform for the Classical Dance Community"
-      />
+      <SectionHeading title={text(content, "community_title")} />
 
       <div className="community-grid">
-        {items.map(({ Icon, title, description }) => (
-          <div className="community-item" key={title}>
-            <Icon size={34} strokeWidth={2.1} />
-            <strong>{title}</strong>
-            <span>{description}</span>
-          </div>
-        ))}
+        {items.map((item) => {
+          const Icon = iconFor(item.icon);
+          return (
+            <Wrap className="community-item" key={item.id} to={item.linkUrl}>
+              <Icon size={34} strokeWidth={2.1} />
+              <strong>{item.title}</strong>
+              <span><Lines text={item.description} /></span>
+            </Wrap>
+          );
+        })}
       </div>
     </section>
   );
@@ -328,25 +298,22 @@ function Community() {
 // LEARN AND EXPLORE
 // =====================================
 
-function LearnExplore() {
+function LearnExplore({ items, content }) {
+  if (!items.length) return null;
   return (
     <section className="content-section learn-section" id="learn">
-      <SectionHeading title="Learn & Explore" />
+      <SectionHeading title={text(content, "learn_title")} />
 
       <div className="learn-grid">
-        {learningItems.map((item) => (
-          <article className="learn-card" key={item.title}>
-            <img
-              src={item.image}
-              alt={item.title}
-              loading="lazy"
-            />
+        {items.map((item) => (
+          <Wrap className="learn-card" key={item.id} to={item.linkUrl}>
+            {item.imageUrl && <img src={item.imageUrl} alt={item.title} loading="lazy" />}
 
             <div className="learn-card-content">
               <h3>{item.title}</h3>
               <p>{item.description}</p>
             </div>
-          </article>
+          </Wrap>
         ))}
       </div>
     </section>
@@ -358,15 +325,22 @@ function LearnExplore() {
 // =====================================
 
 function HomePage() {
+  const content = useHomeContent();
+  const sec = content?.sections || {};
+
   return (
     <div className="website">
       <Header />
-      <Hero />
-      <QuickLinks />
-      <DanceForms />
-      <UpcomingEvents />
-      <Community />
-      <LearnExplore />
+      {content && (
+        <>
+          <Hero banners={content.banners || []} />
+          <QuickLinks items={sec.QUICK_LINK || []} />
+          <DanceForms items={sec.DANCE_FORM || []} content={content} />
+          <UpcomingEvents events={content.events || []} content={content} />
+          <Community items={sec.COMMUNITY || []} content={content} />
+          <LearnExplore items={sec.LEARN || []} content={content} />
+        </>
+      )}
       <SiteFooter />
     </div>
   );
@@ -386,19 +360,25 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <>
+    <AuthProvider>
+      <SiteThemeProvider>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/events" element={<EventsPage />} />
+        <Route path="/events/organize" element={<OrganizeEventPage />} />
+        <Route path="/events/:id" element={<EventDetailPage />} />
         <Route path="/artists" element={<ArtistsPage />} />
         <Route path="/academies" element={<AcademiesPage />} />
+        <Route path="/admin/*" element={<AdminApp />} />
         <Route path="/login" element={<LoginPage start="login" />} />
         <Route path="/register" element={<LoginPage start="register" />} />
+        <Route path="/reset-password" element={<LoginPage start="reset" />} />
         <Route path="/marketplace" element={<MarketplacePage />} />
         <Route path="/dance-forms" element={<DanceFormsPage />} />
         <Route path="/dance-forms/:slug" element={<DanceFormDetailPage />} />
       </Routes>
-    </>
+      </SiteThemeProvider>
+    </AuthProvider>
   );
 }

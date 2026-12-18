@@ -1,0 +1,43 @@
+// ADD these 3 models at the very END of prisma/schema.prisma (do not change anything above).
+
+model MarketCategory {
+  id        Int             @id @default(autoincrement())
+  title     String          @db.VarChar(200)
+  text      String?         @db.VarChar(300)
+  imageUrl  String?         @db.VarChar(500)
+  sortOrder Int             @default(0)
+  isActive  Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  products  MarketProduct[]
+}
+
+model MarketProduct {
+  id          Int             @id @default(autoincrement())
+  name        String          @db.VarChar(200)
+  tag         String?         @db.VarChar(60)
+  categoryId  Int?
+  category    MarketCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  price       Int?
+  imageUrl    String?         @db.VarChar(500)
+  description String?         @db.VarChar(500)
+  sortOrder   Int             @default(0)
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([categoryId])
+}
+
+model MarketVendor {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(200)
+  type      String   @db.VarChar(200)
+  rating    Float?
+  reviews   Int?
+  icon      String?  @db.VarChar(40)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

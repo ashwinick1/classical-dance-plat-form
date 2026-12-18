@@ -1,0 +1,15 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
+import { PrismaModule } from '../prisma/prisma.module';
+import { AdminController } from './admin.controller';
+import { AdminGuard } from './admin.guard';
+import { ContentController } from './content.controller';
+import { ContentService } from './content.service';
+import { EventsService } from './events.service';
+
+@Module({
+  imports: [PrismaModule, AuthModule], // AuthModule gives us JwtAuthGuard / JwtService
+  controllers: [ContentController, AdminController],
+  providers: [ContentService, EventsService, AdminGuard],
+})
+export class ContentModule {}

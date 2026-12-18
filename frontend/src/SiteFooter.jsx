@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { MapPin, Phone, Mail } from "lucide-react";
+import { SiteLogo } from "./SiteTheme";
 import "./SiteFooter.css";
 
 /* Shared footer shown on every page.
@@ -16,11 +17,7 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-content">
         <div className="footer-logo">
-          <div className="logo-placeholder">
-            LOGO
-            <br />
-            PLACEHOLDER
-          </div>
+          <SiteLogo as="div" />
         </div>
 
         <div className="footer-column">

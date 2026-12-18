@@ -1,0 +1,19 @@
+/* ---- admin-managed home page additions ---- */
+a.quick-link, a.community-item, a.event-card, a.learn-card { color: inherit; text-decoration: none; }
+.hero-link { display: block; width: 100%; height: 100%; }
+.hero-empty { background: var(--site-primary, #064b4b); }
+.hero-dots {
+  position: absolute; left: 0; right: 0; bottom: 14px;
+  display: flex; justify-content: center; gap: 8px;
+}
+.hero-dots button {
+  width: 11px; height: 11px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--site-secondary-light, #f2d27d); background: rgba(6, 75, 75, .55);
+}
+.hero-dots button.on { background: var(--site-secondary-light, #f2d27d); }
+.empty-note { text-align: center; color: #5b6b66; padding: 24px 12px; }
+
+/* logo uploaded from Admin > Website settings */
+.site-logo-img { display: block; max-height: 58px; max-width: 170px; width: auto; height: auto; object-fit: contain; }
+.footer-logo .site-logo-img { max-height: 90px; max-width: 200px; }
+.lg-side .site-logo-img { max-height: 90px; max-width: 200px; }
