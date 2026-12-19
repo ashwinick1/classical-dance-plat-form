@@ -1,7 +1,8 @@
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// /api calls and uploaded images (/uploads) go to the NestJS backend while developing
+// Local API and uploaded images go to NestJS backend.
 export default defineConfig({
   plugins: [react()],
   server: {
