@@ -1,4 +1,3 @@
-
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
@@ -8,10 +7,16 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
+  const allowed = (
+    process.env.FRONTEND_URL ??
+    'http://localhost:5173,http://localhost:5174,https://classical-dance-plat-form.vercel.app'
+  )
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   app.enableCors({
-    origin: (
-      process.env.FRONTEND_URL ?? 'http://localhost:5174'
-    ).split(','),
+    origin: allowed,
     credentials: true,
   });
 
