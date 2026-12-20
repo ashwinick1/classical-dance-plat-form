@@ -137,6 +137,7 @@ function LoginForm({ go }) {
 
   const [otpSent, setOtpSent] = React.useState(false);
   const [verificationId, setVerificationId] = React.useState("");
+  const [devCode, setDevCode] = React.useState("");
 
   const [errors, setErrors] = React.useState({});
   const [loading, setLoading] = React.useState(false);
@@ -165,6 +166,7 @@ function LoginForm({ go }) {
     setOtpSent(false);
     setOtp("");
     setVerificationId("");
+    setDevCode("");
   };
 
   const submit = async (e) => {
@@ -219,11 +221,7 @@ function LoginForm({ go }) {
           throw new Error(getErrorMessage(data));
         }
 
-        if (!data.verificationId) {
-          throw new Error("Verification ID was not returned by the server.");
-        }
-
-        setVerificationId(data.verificationId);
+        setDevCode(data.devCode || "");
         setOtpSent(true);
         setErrors({});
       }
@@ -238,8 +236,7 @@ function LoginForm({ go }) {
           },
           body: JSON.stringify({
             phone,
-            verificationId,
-            otp
+            code: otp
           })
         });
 
@@ -291,7 +288,7 @@ function LoginForm({ go }) {
         Log in to book events, shop and manage your listings.
       </p>
 
-      <div className="lg-switch" role="tablist" style={import.meta.env.VITE_REQUIRE_OTP === "true" ? undefined : { display: "none" }}>
+      <div className="lg-switch" role="tablist">
         <button
           type="button"
           className={method === "email" ? "on" : ""}
@@ -386,6 +383,12 @@ function LoginForm({ go }) {
                   className="lg-otp-input"
                 />
               </Field>
+
+              {devCode && (
+                <p className="lg-note">
+                  Test mode: no SMS is sent. Your code is <strong>{devCode}</strong>
+                </p>
+              )}
 
               <button
                 type="button"
