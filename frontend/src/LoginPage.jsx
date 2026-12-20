@@ -221,7 +221,12 @@ function LoginForm({ go }) {
           throw new Error(getErrorMessage(data));
         }
 
-        setDevCode(data.devCode || "");
+        if (!data.verificationId) {
+          throw new Error("Verification ID was not returned by the server.");
+        }
+
+        setVerificationId(data.verificationId);
+        setDevCode(data.developmentOtp || "");
         setOtpSent(true);
         setErrors({});
       }
@@ -236,7 +241,8 @@ function LoginForm({ go }) {
           },
           body: JSON.stringify({
             phone,
-            code: otp
+            verificationId,
+            otp
           })
         });
 
