@@ -24,7 +24,7 @@ import "./EventsPage.css";
 import "./LoginPage.css";
 
 // Vite forwards /api to the backend (see vite.config.js)
-const API_BASE_URL = "/api";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/+$/, "");
 
 const ROLES = [
   {
@@ -291,7 +291,7 @@ function LoginForm({ go }) {
         Log in to book events, shop and manage your listings.
       </p>
 
-      <div className="lg-switch" role="tablist">
+      <div className="lg-switch" role="tablist" style={import.meta.env.VITE_REQUIRE_OTP === "true" ? undefined : { display: "none" }}>
         <button
           type="button"
           className={method === "email" ? "on" : ""}
