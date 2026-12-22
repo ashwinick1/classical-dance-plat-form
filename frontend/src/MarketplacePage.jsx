@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import { api } from "./api";
+import { useAuth } from "./AuthContext";
 
 import { PageHeader, PageHero } from "./SharedLayout";
 import SiteFooter from "./SiteFooter";
@@ -161,6 +162,8 @@ function VendorCard({ vendor }) {
 
 export default function MarketplacePage() {
   const [params] = useSearchParams();
+  const { user } = useAuth();
+  const isVendor = String(user?.role || "").toUpperCase() === "VENDOR";
   const fromLink = Number(params.get("category")) || null; // e.g. /marketplace?category=3 from the home page
   const [category, setCategory] = React.useState(fromLink);
   const [liked, setLiked] = React.useState([]);
@@ -261,9 +264,18 @@ export default function MarketplacePage() {
         <div className="mp-seller-art mp-seller-left" />
         <div className="mp-seller-art mp-seller-right" />
         <div className="mp-seller-text">
-          <h2>Are You a Seller?</h2>
-          <p>List your products or services and reach the classical dance community.</p>
-          <button type="button">Register as a Vendor</button>
+          {isVendor ? (
+            <>
+              <h2>Your vendor account is active</h2>
+              <p>Your products and services appear here once they are added and approved.</p>
+            </>
+          ) : (
+            <>
+              <h2>Are You a Seller?</h2>
+              <p>List your products or services and reach the classical dance community.</p>
+              <Link to="/register?role=vendor" className="mp-seller-btn">Register as a Vendor</Link>
+            </>
+          )}
         </div>
       </section>
 

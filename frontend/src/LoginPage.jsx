@@ -449,6 +449,7 @@ function LoginForm({ go }) {
 
 function RegisterForm({ go, onRegistered }) {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const [role, setRole] = React.useState("visitor");
   const [busy, setBusy] = React.useState(false);
   const [serverError, setServerError] = React.useState("");
@@ -551,6 +552,9 @@ function RegisterForm({ go, onRegistered }) {
 
       // No OTP step: signed in straight away
       if (data.accessToken) login(data.accessToken, data.user);
+
+      // a new vendor goes straight to the Marketplace
+      if (data.accessToken && role === "vendor") navigate("/marketplace", { replace: true });
     } catch (error) {
       setServerError(
         error instanceof TypeError

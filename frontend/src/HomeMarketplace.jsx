@@ -19,6 +19,7 @@ import {
   Globe
 } from "lucide-react";
 
+import { useAuth } from "./AuthContext";
 import "./HomeMarketplace.css";
 
 /* The Marketplace block of the home page.
@@ -46,6 +47,8 @@ function Heading({ title, to, linkText = "View all" }) {
 }
 
 function Banner({ title, text, categories }) {
+  const { user } = useAuth();
+  const isVendor = String(user?.role || "").toUpperCase() === "VENDOR";
   const pictures = categories.filter((c) => c.imageUrl).slice(0, 3);
   return (
     <section className="hm-banner">
@@ -56,9 +59,11 @@ function Banner({ title, text, categories }) {
           <Link to="/marketplace" className="hm-btn gold">
             Shop the marketplace <ArrowRight size={17} />
           </Link>
-          <Link to="/register" className="hm-btn outline">
-            Sell on the platform
-          </Link>
+          {!isVendor && (
+            <Link to="/register?role=vendor" className="hm-btn outline">
+              Sell on the platform
+            </Link>
+          )}
         </div>
       </div>
 
