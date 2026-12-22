@@ -8,9 +8,12 @@ import { ContentService } from './content.service';
 import { EventsService } from './events.service';
 import { PaymentsService } from './payments.service';
 
+import { VendorController } from './vendor.controller';
+import { VendorService } from './vendor.service';
+
 @Module({
   imports: [PrismaModule, AuthModule], // AuthModule gives us JwtAuthGuard / JwtService
-  controllers: [ContentController, AdminController],
-  providers: [ContentService, EventsService, PaymentsService, AdminGuard],
+  controllers: [VendorController, ContentController, AdminController],
+  providers: [VendorService, ContentService, EventsService, PaymentsService, AdminGuard],
 })
 export class ContentModule {}

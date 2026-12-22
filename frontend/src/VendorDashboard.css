@@ -1,0 +1,214 @@
+/* =========================================
+   VENDOR DASHBOARD  (classes start with vd-)
+========================================= */
+
+.vd-page {
+  --vd-primary: var(--site-primary, #064b4b);
+  --vd-primary-dark: var(--site-primary-dark, #073e40);
+  --vd-gold: var(--site-secondary, #c9aa65);
+  --vd-gold-light: var(--site-secondary-light, #f2d27d);
+  --vd-card: var(--site-card, #fffaf2);
+  --vd-line: var(--site-line, #e3d3b4);
+  --vd-text: var(--site-text, #282522);
+}
+
+.vd-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px clamp(16px, 3vw, 40px) 56px;
+  align-items: start;
+}
+
+/* ---------- side menu ---------- */
+.vd-side {
+  position: sticky;
+  top: 16px;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(170deg, var(--vd-primary-dark), var(--vd-primary));
+}
+
+.vd-side nav { display: grid; gap: 4px; }
+
+.vd-side a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: #f1e3c6;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vd-side a:hover { background: rgba(255, 255, 255, 0.09); }
+.vd-side a.active { background: var(--vd-gold); color: var(--vd-primary-dark); }
+.vd-side a:focus-visible,
+.vd-btn:focus-visible,
+.vd-icon-btn:focus-visible { outline: 2px solid var(--vd-gold-light); outline-offset: 2px; }
+
+/* ---------- main ---------- */
+.vd-main { min-width: 0; color: var(--vd-text); }
+.vd-main h1,
+.vd-center h1 { margin: 0 0 6px; color: var(--vd-primary); font-family: Georgia, serif; font-size: clamp(26px, 3vw, 34px); }
+.vd-main h2 { margin: 0 0 6px; color: var(--vd-primary); font-family: Georgia, serif; font-size: 20px; }
+.vd-sub { margin: 0 0 20px; color: #5d574d; }
+.vd-sub a { color: var(--vd-primary); font-weight: 600; }
+
+.vd-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.vd-head h1 { margin: 0; }
+
+.vd-card {
+  padding: 22px;
+  border: 1px solid var(--vd-line);
+  border-radius: 14px;
+  background: var(--vd-card);
+}
+
+.vd-note {
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--vd-gold);
+  border-left-width: 5px;
+  border-radius: 10px;
+  background: #fff6dc;
+  line-height: 1.5;
+}
+
+.vd-setup { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+.vd-setup p { margin: 0; color: #5d574d; }
+
+.vd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 4px 0 24px; }
+
+.vd-stat {
+  padding: 18px 20px;
+  border: 1px solid var(--vd-line);
+  border-radius: 14px;
+  background: var(--vd-card);
+}
+
+.vd-stat strong { display: block; color: var(--vd-primary); font-family: Georgia, serif; font-size: 36px; line-height: 1.1; }
+.vd-stat span { color: #5d574d; font-size: 14.5px; }
+
+.vd-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+
+/* ---------- buttons ---------- */
+.vd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.vd-btn.dark { background: linear-gradient(180deg, var(--site-primary-mid, #0b6460), var(--vd-primary)); color: #fff; }
+.vd-btn.light { border: 1px solid var(--vd-gold); background: linear-gradient(180deg, #fffaf0, #fbefd6); color: var(--vd-primary-dark); }
+.vd-btn:hover { filter: brightness(1.08); }
+.vd-btn:disabled { opacity: 0.6; cursor: default; }
+
+.vd-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--vd-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--vd-primary);
+  cursor: pointer;
+}
+
+.vd-icon-btn.danger { color: #a33; }
+.vd-icon-btn:hover { border-color: var(--vd-gold); }
+
+.vd-link { margin-left: 12px; border: 0; background: none; color: var(--vd-primary); text-decoration: underline; font: inherit; cursor: pointer; }
+
+/* ---------- status chip ---------- */
+.vd-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.vd-chip.live { background: #dff3e6; color: #1c6b3a; }
+.vd-chip.wait { background: #fdf0cf; color: #8a6410; }
+
+/* ---------- products table ---------- */
+.vd-table-wrap { padding: 0; overflow-x: auto; }
+.vd-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.vd-table th { padding: 12px 16px; border-bottom: 1px solid var(--vd-line); color: #5d574d; font-size: 13.5px; font-weight: 600; text-align: left; }
+.vd-table td { padding: 12px 16px; border-bottom: 1px solid var(--vd-line); vertical-align: middle; }
+.vd-table tr:last-child td { border-bottom: 0; }
+.vd-prod { display: flex; align-items: center; gap: 12px; min-width: 200px; }
+.vd-prod img,
+.vd-noimg { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 8px; object-fit: cover; }
+.vd-noimg { display: grid; place-items: center; background: #f3e9d3; color: var(--vd-gold); }
+.vd-row-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+.vd-empty { display: grid; justify-items: center; gap: 10px; padding: 44px 20px; color: #5d574d; text-align: center; }
+.vd-empty svg { color: var(--vd-gold); }
+.vd-empty p { margin: 0 0 6px; }
+
+/* ---------- forms ---------- */
+.vd-form { display: grid; gap: 16px; max-width: 720px; }
+.vd-form label,
+.vd-label { display: grid; gap: 6px; color: var(--vd-primary-dark); font-size: 14.5px; font-weight: 600; }
+
+.vd-form input:not([type="file"]),
+.vd-form select,
+.vd-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #d9c3a0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--vd-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.vd-form textarea { resize: vertical; }
+.vd-form input:focus,
+.vd-form select:focus,
+.vd-form textarea:focus { outline: 2px solid var(--vd-gold); outline-offset: 1px; }
+.vd-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+.vd-image-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-weight: 400; }
+.vd-image-row img { width: 140px; height: 100px; object-fit: cover; border-radius: 10px; border: 1px solid var(--vd-line); }
+.vd-image-empty { display: grid; place-items: center; width: 140px; height: 100px; border: 1px dashed var(--vd-line); border-radius: 10px; background: #fff; color: #7a7468; font-size: 13.5px; }
+.vd-image-row small { display: block; margin-top: 6px; color: #5d574d; }
+.vd-upload { display: inline-flex; width: auto; }
+
+.vd-preview { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px dashed var(--vd-gold); border-radius: 12px; background: #fff; }
+.vd-preview-icon { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--vd-primary); color: var(--vd-gold-light); }
+.vd-preview strong { display: block; color: var(--vd-primary); font-family: Georgia, serif; }
+.vd-preview small { color: #5d574d; }
+
+.vd-error { padding: 11px 14px; border: 1px solid #e3a5a5; border-radius: 8px; background: #fdeaea; color: #8c2222; font-size: 14.5px; }
+.vd-ok { padding: 11px 14px; border: 1px solid #a9d6b7; border-radius: 8px; background: #e6f6ec; color: #1c6b3a; font-size: 14.5px; }
+
+.vd-center { display: grid; justify-items: center; gap: 8px; max-width: 520px; margin: 0 auto; padding: 72px 20px; text-align: center; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 860px) {
+  .vd-layout { grid-template-columns: 1fr; }
+  .vd-side { position: static; }
+  .vd-side nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vd-side a { justify-content: center; padding: 0 8px; font-size: 14px; }
+}
+
+@media (max-width: 560px) {
+  .vd-stats { grid-template-columns: 1fr; }
+  .vd-two { grid-template-columns: 1fr; }
+  .vd-setup,
+  .vd-head { flex-direction: column; align-items: flex-start; }
+  .vd-side a svg { display: none; }
+}

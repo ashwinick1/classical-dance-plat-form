@@ -20,6 +20,7 @@ import { SiteThemeProvider, SiteLogo } from "./SiteTheme";
 import { HOME_DEFAULTS, HOME_TEXT } from "./homeDefaults";
 import MarketplacePage from "./MarketplacePage";
 import HomeMarketplace from "./HomeMarketplace";
+import VendorDashboard from "./VendorDashboard";
 import SiteFooter from "./SiteFooter";
 
 import "./App.css";
@@ -89,6 +90,7 @@ function Header() {
           <Link to="/marketplace" onClick={closeMenu}>Marketplace <ChevronDown size={13} /></Link>
           <a href="#learn" onClick={closeMenu}>Knowledge Centre <ChevronDown size={13} /></a>
           {user?.role === "ADMIN" && <Link to="/admin" onClick={closeMenu}>Admin Panel</Link>}
+          {user?.role === "VENDOR" && <Link to="/dashboard" onClick={closeMenu}>My dashboard</Link>}
         </div>
 
         {user ? (
@@ -377,6 +379,7 @@ export default function App() {
         <Route path="/register" element={<LoginPage start="register" />} />
         <Route path="/reset-password" element={<LoginPage start="reset" />} />
         <Route path="/marketplace" element={<MarketplacePage />} />
+        <Route path="/dashboard/*" element={<VendorDashboard />} />
         <Route path="/dance-forms" element={<DanceFormsPage />} />
         <Route path="/dance-forms/:slug" element={<DanceFormDetailPage />} />
       </Routes>

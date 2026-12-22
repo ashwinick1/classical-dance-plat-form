@@ -49,6 +49,7 @@ export function PageHeader({ active }) {
           <Link className={cls("artists")} to="/artists" onClick={close}>Artists</Link>
           <Link className={cls("academies")} to="/academies" onClick={close}>Academies</Link>
           <Link className={cls("marketplace")} to="/marketplace" onClick={close}>Marketplace</Link>
+          {user?.role === "VENDOR" && <Link className={cls("dashboard")} to="/dashboard" onClick={close}>My dashboard</Link>}
           <a href="/#learn" onClick={close}>Knowledge Centre <ChevronDown size={14} /></a>
         </div>
 

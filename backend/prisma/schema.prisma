@@ -184,10 +184,13 @@ model MarketProduct {
   sortOrder   Int             @default(0)
   showOnHome Boolean @default(false)
   isActive    Boolean         @default(true)
+  ownerId   Int?
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
   @@index([categoryId])
+
+  @@index([ownerId])
 }
 
 model MarketVendor {
@@ -200,8 +203,11 @@ model MarketVendor {
   sortOrder Int      @default(0)
   showOnHome Boolean @default(false)
   isActive  Boolean  @default(true)
+  ownerId   Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
 }
 
 // ADD these 3 models at the very END of prisma/schema.prisma (do not change anything above).
