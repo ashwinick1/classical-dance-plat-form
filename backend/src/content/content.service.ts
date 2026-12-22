@@ -258,7 +258,7 @@ export class ContentService {
   // ---------- public: everything the home page needs, in one call ----------
 
   async home() {
-    const [banners, items, events, settings] = await Promise.all([
+    const [banners, items, events, settings, mCats, mProducts, mVendors] = await Promise.all([
       this.prisma.banner.findMany({ where: { isActive: true }, orderBy: RESOURCES.banners.orderBy }),
       this.prisma.homeItem.findMany({ where: { isActive: true }, orderBy: RESOURCES.items.orderBy }),
       this.prisma.event.findMany({
@@ -266,11 +266,21 @@ export class ContentService {
         orderBy: RESOURCES.events.orderBy,
       }),
       this.settingsMap(),
+      this.prisma.marketCategory.findMany({ where: { isActive: true }, orderBy: RESOURCES.marketCategories.orderBy, take: 6 }),
+      this.prisma.marketProduct.findMany({ where: { isActive: true }, orderBy: RESOURCES.marketProducts.orderBy }),
+      this.prisma.marketVendor.findMany({ where: { isActive: true }, orderBy: RESOURCES.marketVendors.orderBy }),
     ]);
+
+    // Marketplace on the home page: the items marked "Show on home page"; if none are marked, the first few
+    const pick = <T extends { showOnHome: boolean }>(rows: T[], max: number) => {
+      const marked = rows.filter((r) => r.showOnHome);
+      return (marked.length ? marked : rows).slice(0, max);
+    };
+    const market = { categories: mCats, products: pick(mProducts, 8), vendors: pick(mVendors, 4) };
 
     const sections: Record<string, unknown[]> = {};
     for (const s of SECTIONS) sections[s] = items.filter((i) => i.section === s);
 
-    return { banners, sections, events, settings };
+    return { banners, sections, events, settings, market };
   }
 }

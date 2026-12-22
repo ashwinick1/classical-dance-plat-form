@@ -6,10 +6,11 @@ import { AdminGuard } from './admin.guard';
 import { ContentController } from './content.controller';
 import { ContentService } from './content.service';
 import { EventsService } from './events.service';
+import { PaymentsService } from './payments.service';
 
 @Module({
   imports: [PrismaModule, AuthModule], // AuthModule gives us JwtAuthGuard / JwtService
   controllers: [ContentController, AdminController],
-  providers: [ContentService, EventsService, AdminGuard],
+  providers: [ContentService, EventsService, PaymentsService, AdminGuard],
 })
 export class ContentModule {}

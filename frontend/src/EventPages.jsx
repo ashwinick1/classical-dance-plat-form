@@ -42,7 +42,19 @@ function Shell({ children, last }) {
    EVENT DETAILS PAGE  (/events/:id)  with booking on the side
 ============================================================ */
 
-function BookingCard({ event, ticketed }) {
+/* loads Razorpay's checkout window once, only when someone pays */
+function loadRazorpay() {
+  return new Promise((resolve, reject) => {
+    if (window.Razorpay) return resolve(window.Razorpay);
+    const el = document.createElement("script");
+    el.src = "https://checkout.razorpay.com/v1/checkout.js";
+    el.onload = () => resolve(window.Razorpay);
+    el.onerror = () => reject(new Error("The payment window could not be loaded. Check your internet and try again."));
+    document.body.appendChild(el);
+  });
+}
+
+function BookingCard({ event, ticketed, paymentsEnabled }) {
   const { user } = useAuth();
   const [form, setForm] = React.useState({ name: "", email: "", phone: "", seats: 1, note: "" });
   const [busy, setBusy] = React.useState(false);
@@ -64,13 +76,52 @@ function BookingCard({ event, ticketed }) {
       const body = { name: form.name, email: form.email, phone: form.phone, note: form.note };
       if (ticketed) body.seats = Number(form.seats);
       const res = await api(`/content/events/${event.id}/book`, { method: "POST", body });
-      setMessage(res.message);
+      if (!res.requiresPayment) {
+        setMessage(res.message);
+        return;
+      }
+
+      // paid event: open Razorpay, then ask the server to confirm the payment
+      const Razorpay = await loadRazorpay();
+      await new Promise((resolve) => {
+        const checkout = new Razorpay({
+          key: res.keyId,
+          amount: res.amount,
+          currency: res.currency,
+          name: res.eventTitle,
+          description: ticketed ? `${form.seats} ticket(s)` : "Registration",
+          order_id: res.orderId,
+          prefill: { name: form.name, email: form.email, contact: form.phone },
+          theme: { color: "#064b4b" },
+          handler: async (paid) => {
+            try {
+              const done = await api("/content/payments/verify", { method: "POST", body: paid });
+              setMessage(done.message);
+            } catch (err) {
+              setError(err.message || "We could not confirm the payment. If money was deducted, please contact the organizers.");
+            }
+            resolve();
+          },
+          modal: {
+            ondismiss: () => {
+              setError("The payment was not completed. You can try again.");
+              resolve();
+            }
+          }
+        });
+        checkout.on("payment.failed", (r) => {
+          setError(r?.error?.description || "The payment failed. Please try again.");
+        });
+        checkout.open();
+      });
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
     }
   };
+
+  const online = paymentsEnabled && event.ticket !== "Free" && event.price != null && event.price > 0;
 
   const total = ticketed && event.price != null ? event.price * (Number(form.seats) || 1) : null;
 
@@ -125,12 +176,18 @@ function BookingCard({ event, ticketed }) {
 
             {total != null && total > 0 && <p className="evp-total">Total: <strong>{rupees(total)}</strong></p>}
             <button className="evp-btn dark wide" disabled={busy}>
-              {busy ? "Sending..." : ticketed ? "Request tickets" : "Register"}
+              {busy
+                ? "Please wait..."
+                : online
+                  ? `Pay ${rupees(event.price * (ticketed ? Number(form.seats) || 1 : 1))}`
+                  : ticketed ? "Request tickets" : "Register"}
             </button>
             <p className="evp-note">
               {event.ticket === "Free"
                 ? "This is a free event. The organizers will confirm your place."
-                : "No payment is taken here. The organizers will confirm your request and share payment details."}
+                : online
+                  ? "You will pay securely with Razorpay (UPI, cards, netbanking, wallets). Your booking is confirmed as soon as the payment goes through."
+                  : "No payment is taken here. The organizers will confirm your request and share payment details."}
             </p>
           </form>
         )}
@@ -143,6 +200,7 @@ export function EventDetailPage() {
   const { id } = useParams();
   const [event, setEvent] = React.useState(undefined); // undefined = loading, null = not found
   const [failed, setFailed] = React.useState(false);
+  const [paymentsEnabled, setPaymentsEnabled] = React.useState(false);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -150,6 +208,7 @@ export function EventDetailPage() {
     api("/content/events")
       .then((d) => {
         if (cancelled) return;
+        setPaymentsEnabled(!!d.paymentsEnabled);
         const row = (d.events || []).find((e) => String(e.id) === String(id));
         setEvent(row ? normalise(row, d.categories || []) : null);
       })
@@ -222,7 +281,7 @@ export function EventDetailPage() {
           </div>
         </article>
 
-        <BookingCard event={event} ticketed={ticketed} />
+        <BookingCard event={event} ticketed={ticketed} paymentsEnabled={paymentsEnabled} />
       </div>
     </Shell>
   );
@@ -233,7 +292,7 @@ export function EventDetailPage() {
 ============================================================ */
 
 export function OrganizeEventPage() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const navigate = useNavigate();
   const today = new Date().toISOString().slice(0, 10);
   const [types, setTypes] = React.useState([]);
@@ -244,8 +303,10 @@ export function OrganizeEventPage() {
     organizerName: "", email: "", phone: "",
     title: "", eventType: "", danceForm: "",
     startDate: "", endDate: "", venue: "", city: "",
-    isFree: false, price: "", description: ""
+    isFree: false, price: "", description: "", imageUrl: ""
   });
+  const [uploading, setUploading] = React.useState(false);
+  const [uploadError, setUploadError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
   const [message, setMessage] = React.useState("");
@@ -256,6 +317,25 @@ export function OrganizeEventPage() {
     if (!user) return;
     setForm((f) => ({ ...f, organizerName: f.organizerName || user.name || "", email: f.email || user.email || "", phone: f.phone || user.phone || "" }));
   }, [user]);
+
+  const pickImage = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadError("");
+    if (file.size > 5 * 1024 * 1024) { setUploadError("The picture is larger than 5 MB."); return; }
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await api("/content/upload", { method: "POST", body: fd, token });
+      setForm((f) => ({ ...f, imageUrl: res.url }));
+    } catch (err) {
+      setUploadError(err.message || "Upload failed. Please try again.");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -360,6 +440,27 @@ export function OrganizeEventPage() {
               <input type="number" min={0} max={10000000} value={form.price} onChange={set("price")} />
             </label>
           )}
+          <div className="evp-image">
+            <span className="evp-image-label">Event picture (optional)</span>
+            {user ? (
+              <div className="evp-image-row">
+                {form.imageUrl ? <img src={form.imageUrl} alt="Event" /> : <span className="evp-image-empty">No picture</span>}
+                <div>
+                  <label className="evp-btn light evp-upload">
+                    {uploading ? "Uploading..." : form.imageUrl ? "Change picture" : "Upload picture"}
+                    <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={pickImage} disabled={uploading} hidden />
+                  </label>
+                  {form.imageUrl && (
+                    <button type="button" className="evp-link" onClick={() => setForm((f) => ({ ...f, imageUrl: "" }))}>Remove</button>
+                  )}
+                  <small>PNG, JPG, GIF or WEBP, up to 5 MB. A wide picture works best.</small>
+                </div>
+              </div>
+            ) : (
+              <p className="evp-muted">To add a picture, please <Link to="/login">log in</Link> first. You can also send the request without one.</p>
+            )}
+            {uploadError && <div className="evp-error" role="alert">{uploadError}</div>}
+          </div>
           <label>About the event
             <textarea rows={5} value={form.description} onChange={set("description")} maxLength={2000} placeholder="Programme, artists, timings, anything visitors should know" />
           </label>

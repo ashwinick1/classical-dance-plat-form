@@ -82,3 +82,14 @@
   .evp-facts, .evp-grid { grid-template-columns: 1fr; }
   .evp-card { padding: 18px 16px; }
 }
+
+/* picture upload on the Organize an Event page */
+.evp-image { display: grid; gap: 8px; }
+.evp-image-label { font-size: 0.86rem; font-weight: 600; }
+.evp-image-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.evp-image-row img { width: 160px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--site-line, #e3d3b4); }
+.evp-image-empty { display: grid; place-items: center; width: 160px; height: 96px; border-radius: 10px; border: 1px dashed var(--site-line, #e3d3b4); background: #fff; color: #7a7468; font-size: 0.85rem; }
+.evp-image-row small { display: block; margin-top: 6px; color: #5d574d; }
+.evp-upload { cursor: pointer; }
+.evp-link { margin-left: 12px; border: 0; background: none; color: var(--site-primary, #064b4b); text-decoration: underline; cursor: pointer; font: inherit; }
+.evp-muted a { color: var(--site-primary, #064b4b); font-weight: 600; }

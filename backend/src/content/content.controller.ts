@@ -1,7 +1,10 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ContentService } from './content.service';
 import { EventsService } from './events.service';
+import { MAX_IMAGE_BYTES, saveImage } from './upload.util';
 
 /** Public: the website reads everything it shows from here. */
 @Controller('content')
@@ -39,6 +42,21 @@ export class ContentController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   book(@Param('id', ParseIntPipe) id: number, @Body() body: Record<string, unknown>) {
     return this.events.book(id, body);
+  }
+
+  /** Picture upload for logged-in visitors (organizers): 5 MB, PNG/JPG/GIF/WEBP, 10 per minute. */
+  @Post('payments/verify')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  verifyPayment(@Body() body: Record<string, unknown>) {
+    return this.events.verifyPayment(body);
+  }
+
+  @Post('upload')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_IMAGE_BYTES, files: 1 } }))
+  async upload(@UploadedFile() file: any) {
+    return { url: await saveImage(file) };
   }
 
   /** "Organize an Event" form (limited to 5 per minute per visitor). */

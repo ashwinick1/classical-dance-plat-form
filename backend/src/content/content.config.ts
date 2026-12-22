@@ -123,6 +123,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       price: { type: 'int', nullable: true, maxValue: 10000000 },
       imageUrl: { type: 'url', max: 500 },
       description: { type: 'string', max: 500 },
+      showOnHome: { type: 'bool' },
       sortOrder: { type: 'int' },
       isActive: { type: 'bool' },
     },
@@ -136,6 +137,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       rating: { type: 'float', maxValue: 5 },
       reviews: { type: 'int', maxValue: 10000000 },
       icon: { type: 'string', max: 40 },
+      showOnHome: { type: 'bool' },
       sortOrder: { type: 'int' },
       isActive: { type: 'bool' },
     },
@@ -150,6 +152,8 @@ export const SETTING_KEYS: Record<string, string> = {
   events_subtitle: 'Upcoming events – sub-heading',
   community_title: 'Community – heading',
   learn_title: 'Learn & Explore – heading',
+  market_title: 'Home Marketplace banner – heading',
+  market_text: 'Home Marketplace banner – text',
 };
 
 /**

@@ -19,6 +19,7 @@ import { api } from "./api";
 import { SiteThemeProvider, SiteLogo } from "./SiteTheme";
 import { HOME_DEFAULTS, HOME_TEXT } from "./homeDefaults";
 import MarketplacePage from "./MarketplacePage";
+import HomeMarketplace from "./HomeMarketplace";
 import SiteFooter from "./SiteFooter";
 
 import "./App.css";
@@ -335,6 +336,7 @@ function HomePage() {
         <>
           <Hero banners={content.banners || []} />
           <QuickLinks items={sec.QUICK_LINK || []} />
+          <HomeMarketplace market={content.market} settings={content.settings} />
           <DanceForms items={sec.DANCE_FORM || []} content={content} />
           <UpcomingEvents events={content.events || []} content={content} />
           <Community items={sec.COMMUNITY || []} content={content} />

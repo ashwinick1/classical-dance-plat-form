@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ChevronRight,
   ArrowRight,
@@ -160,7 +160,9 @@ function VendorCard({ vendor }) {
 /* ---------- page ---------- */
 
 export default function MarketplacePage() {
-  const [category, setCategory] = React.useState(null);
+  const [params] = useSearchParams();
+  const fromLink = Number(params.get("category")) || null; // e.g. /marketplace?category=3 from the home page
+  const [category, setCategory] = React.useState(fromLink);
   const [liked, setLiked] = React.useState([]);
 
   const selectCategory = (key) => setCategory((prev) => (prev === key ? null : key));

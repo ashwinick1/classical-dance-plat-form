@@ -146,6 +146,7 @@ const MARKET_CONFIGS = [
       { name: "price", label: "Price (₹)", type: "number", hint: "Numbers only, e.g. 8500. Leave empty to hide the price", empty: true },
       { name: "imageUrl", label: "Picture", type: "image" },
       { name: "description", label: "Description (optional)", type: "textarea" },
+      { name: "showOnHome", label: "Show on the home page", type: "checkbox", hint: "Featured products row on the home page. If none are ticked, the first few are shown." },
       ORDER, ACTIVE,
     ],
   },
@@ -159,6 +160,7 @@ const MARKET_CONFIGS = [
       { name: "icon", label: "Icon", type: "icon", icons: VENDOR_ICONS },
       { name: "rating", label: "Rating (0 to 5)", type: "number", step: "0.1", empty: true },
       { name: "reviews", label: "Number of reviews", type: "number", empty: true },
+      { name: "showOnHome", label: "Show on the home page", type: "checkbox", hint: "Vendors row on the home page. If none are ticked, the first few are shown." },
       ORDER, ACTIVE,
     ],
   },
@@ -1142,6 +1144,7 @@ function Requests({ kind }) {
                 <th>{isBook ? "Event" : "Event details"}</th>
                 <th>{isBook ? "Person" : "Organizer"}</th>
                 {isBook && <th>Seats</th>}
+                {isBook && <th>Payment</th>}
                 <th>Status</th>
                 <th />
               </tr>
@@ -1158,6 +1161,7 @@ function Requests({ kind }) {
                     </td>
                   ) : (
                     <td>
+                      {r.imageUrl && <img className="ad-thumb" src={r.imageUrl} alt="" style={{ float: "right", marginLeft: 10 }} />}
                       <strong>{r.title}</strong>
                       <div className="ad-subtext">{r.eventType}{r.danceForm ? ` · ${r.danceForm}` : ""}</div>
                       <div className="ad-subtext">{String(r.startDate).slice(0, 10)}{r.endDate && String(r.endDate).slice(0, 10) !== String(r.startDate).slice(0, 10) ? ` to ${String(r.endDate).slice(0, 10)}` : ""} · {r.venue}, {r.city}</div>
@@ -1171,6 +1175,13 @@ function Requests({ kind }) {
                     {r.phone && <div className="ad-subtext">{r.phone}</div>}
                   </td>
                   {isBook && <td>{r.seats}</td>}
+                  {isBook && (
+                    <td>
+                      {r.paymentStatus === "PAID" ? <strong>Paid</strong> : r.paymentStatus === "PENDING" ? "Not paid yet" : r.paymentStatus === "FAILED" ? "Failed" : "-"}
+                      {r.amount != null && <div className="ad-subtext">₹ {Number(r.amount).toLocaleString("en-IN")}</div>}
+                      {r.razorpayPaymentId && <div className="ad-subtext">{r.razorpayPaymentId}</div>}
+                    </td>
+                  )}
                   <td><StatusSelect row={r} /></td>
                   <td className="ad-row-actions">
                     {!isBook && r.status !== "APPROVED" && (

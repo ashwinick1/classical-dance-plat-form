@@ -122,9 +122,15 @@ model EventBooking {
   seats     Int      @default(1)
   note      String?  @db.VarChar(500)
   status    String   @default("NEW") @db.VarChar(20)
+  paymentStatus     String    @default("NONE") @db.VarChar(20)
+  amount            Int?
+  razorpayOrderId   String?   @db.VarChar(60)
+  razorpayPaymentId String?   @db.VarChar(60)
+  paidAt            DateTime?
   createdAt DateTime @default(now())
 
   @@index([eventId])
+  @@index([razorpayOrderId])
 }
 
 // "Organize an Event" requests from the website
@@ -143,6 +149,7 @@ model EventSubmission {
   isFree        Boolean   @default(false)
   price         Int?
   description   String?   @db.Text
+  imageUrl      String?   @db.VarChar(500)
   status        String    @default("NEW") @db.VarChar(20)
   createdAt     DateTime  @default(now())
 }
@@ -175,6 +182,7 @@ model MarketProduct {
   imageUrl    String?         @db.VarChar(500)
   description String?         @db.VarChar(500)
   sortOrder   Int             @default(0)
+  showOnHome Boolean @default(false)
   isActive    Boolean         @default(true)
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
@@ -190,6 +198,7 @@ model MarketVendor {
   reviews   Int?
   icon      String?  @db.VarChar(40)
   sortOrder Int      @default(0)
+  showOnHome Boolean @default(false)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
