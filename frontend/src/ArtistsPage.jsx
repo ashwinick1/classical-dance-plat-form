@@ -32,40 +32,40 @@ const FEATURED = [
   {
     name: "Dr. Padma Subrahmanyam",
     role: ["Bharatanatyam Guru", "& Researcher"],
-    image: "/images/featured-1.png"
+    image: "/artists/images/featured-1.png"
   },
   {
     name: "Guru Jaikishan Maharaj",
     role: ["Kathak Maestro", "& Choreographer"],
-    image: "/images/featured-2.png"
+    image: "/images/artists/featured-2.png"
   },
   {
     name: "Sujata Mohapatra",
     role: ["Odissi Dancer", "& Guru"],
-    image: "/images/featured-3.png"
+    image: "/images/artists/featured-3.png"
   },
   {
     name: "Venkata Rao",
     role: ["Nattuvangam Artist", "& Teacher"],
-    image: "/images/artist-4.png"
+    image: "/images/artists/artist-4.png"
   },
   {
     name: "Lakshmi Nair",
     role: ["Mohiniyattam Artist", "& Choreographer"],
-    image: "/images/artist-5.png"
+    image: "/images/artists/artist-5.png"
   }
 ];
 
 const ARTISTS = [
-  { id: 1, name: "Ananya Iyer", role: "Bharatanatyam Dancer", category: "Dancer", dance: "Bharatanatyam", place: "Chennai, Tamil Nadu", region: "Tamil Nadu", years: 12, image: "/images/artist-1.png" },
-  { id: 2, name: "Raghav Sharma", role: "Vocalist & Musician", category: "Musician & Vocalist", dance: "All Dance Forms", place: "Delhi", region: "Delhi", years: 18, image: "/images/artist-2.png" },
-  { id: 3, name: "Meera Das", role: "Odissi Dancer", category: "Dancer", dance: "Odissi", place: "Bhubaneswar, Odisha", region: "Odisha", years: 9, image: "/images/artist-3.png" },
-  { id: 4, name: "Venkata Rao", role: "Nattuvangam Artist", category: "Nattuvangam Artist", dance: "Bharatanatyam", place: "Hyderabad, Telangana", region: "Telangana", years: 25, image: "/images/artist-4.png" },
-  { id: 5, name: "Lakshmi Nair", role: "Choreographer & Teacher", category: "Choreographer", dance: "Mohiniyattam", place: "Kochi, Kerala", region: "Kerala", years: 16, image: "/images/artist-5.png" },
-  { id: 6, name: "Saieev Kumar", role: "Kathakali Artist", category: "Dancer", dance: "Kathakali", place: "Thrissur, Kerala", region: "Kerala", years: 22, image: "/images/artist-6.png" },
-  { id: 7, name: "Kavita Menon", role: "Kuchipudi Dancer", category: "Dancer", dance: "Kuchipudi", place: "Hyderabad, Telangana", region: "Telangana", years: 7, image: "/images/artist-1.png" },
-  { id: 8, name: "Rahul Verma", role: "Tabla Accompanist", category: "Accompanist", dance: "Kathak", place: "Delhi", region: "Delhi", years: 14, image: "/images/artist-2.png" },
-  { id: 9, name: "Anita Devi", role: "Manipuri Guru", category: "Guru & Teacher", dance: "Manipuri", place: "Imphal, Manipur", region: "Manipur", years: 30, image: "/images/artist-3.png" }
+  { id: 1, name: "Ananya Iyer", role: "Bharatanatyam Dancer", category: "Dancer", dance: "Bharatanatyam", place: "Chennai, Tamil Nadu", region: "Tamil Nadu", years: 12, image: "/images/artists/artist-1.png" },
+  { id: 2, name: "Raghav Sharma", role: "Vocalist & Musician", category: "Musician & Vocalist", dance: "All Dance Forms", place: "Delhi", region: "Delhi", years: 18, image: "/images/artists/artist-2.png" },
+  { id: 3, name: "Meera Das", role: "Odissi Dancer", category: "Dancer", dance: "Odissi", place: "Bhubaneswar, Odisha", region: "Odisha", years: 9, image: "/images/artists/artist-3.png" },
+  { id: 4, name: "Venkata Rao", role: "Nattuvangam Artist", category: "Nattuvangam Artist", dance: "Bharatanatyam", place: "Hyderabad, Telangana", region: "Telangana", years: 25, image: "/images/artists/artist-4.png" },
+  { id: 5, name: "Lakshmi Nair", role: "Choreographer & Teacher", category: "Choreographer", dance: "Mohiniyattam", place: "Kochi, Kerala", region: "Kerala", years: 16, image: "/images/artists/artist-5.png" },
+  { id: 6, name: "Saieev Kumar", role: "Kathakali Artist", category: "Dancer", dance: "Kathakali", place: "Thrissur, Kerala", region: "Kerala", years: 22, image: "/images/artists/artist-6.png" },
+  { id: 7, name: "Kavita Menon", role: "Kuchipudi Dancer", category: "Dancer", dance: "Kuchipudi", place: "Hyderabad, Telangana", region: "Telangana", years: 7, image: "/images/artists/artist-1.png" },
+  { id: 8, name: "Rahul Verma", role: "Tabla Accompanist", category: "Accompanist", dance: "Kathak", place: "Delhi", region: "Delhi", years: 14, image: "/images/artists/artist-2.png" },
+  { id: 9, name: "Anita Devi", role: "Manipuri Guru", category: "Guru & Teacher", dance: "Manipuri", place: "Imphal, Manipur", region: "Manipur", years: 30, image: "/images/artists/artist-3.png" }
 ];
 
 const DANCE_FORMS = [
