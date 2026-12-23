@@ -16,7 +16,7 @@ export interface FieldRule {
 }
 
 export interface ResourceConfig {
-  model: 'banner' | 'homeItem' | 'event' | 'eventBooking' | 'eventSubmission' | 'eventCategory' | 'marketCategory' | 'marketProduct' | 'marketVendor';
+  model: 'banner' | 'homeItem' | 'event' | 'eventBooking' | 'eventSubmission' | 'eventCategory' | 'marketCategory' | 'marketProduct' | 'marketVendor' | 'artist' | 'artistRequest';
   orderBy: Record<string, 'asc' | 'desc'>[];
   fields: Record<string, FieldRule>;
   /** related rows to include in the admin list */
@@ -141,6 +141,29 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       sortOrder: { type: 'int' },
       isActive: { type: 'bool' },
     },
+  },
+  artists: {
+    model: 'artist',
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    fields: {
+      name: { type: 'string', required: true, max: 200 },
+      role: { type: 'string', required: true, max: 200 },
+      category: { type: 'enum', required: true, values: ['Dancer', 'Guru & Teacher', 'Choreographer', 'Musician & Vocalist', 'Nattuvangam Artist', 'Accompanist', 'Judge & Evaluator', 'Emerging Artist'] },
+      dance: { type: 'enum', required: true, values: ['All Dance Forms', 'Bharatanatyam', 'Kathak', 'Kuchipudi', 'Odissi', 'Kathakali', 'Mohiniyattam', 'Manipuri', 'Sattriya'] },
+      place: { type: 'string', max: 200 },
+      region: { type: 'string', max: 100 },
+      years: { type: 'int', maxValue: 80 },
+      imageUrl: { type: 'url', max: 500 },
+      isFeatured: { type: 'bool' },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
+  },
+  artistRequests: {
+    model: 'artistRequest',
+    orderBy: [{ createdAt: 'desc' }],
+    noCreate: true,
+    fields: { status: { type: 'enum', required: true, values: ['NEW', 'APPROVED', 'REJECTED'] } },
   },
 };
 

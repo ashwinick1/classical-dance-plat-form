@@ -115,6 +115,28 @@ const EVENT_CATEGORY_CONFIG = {
   ],
 };
 
+const ARTIST_CATEGORIES = ["Dancer", "Guru & Teacher", "Choreographer", "Musician & Vocalist", "Nattuvangam Artist", "Accompanist", "Judge & Evaluator", "Emerging Artist"];
+const ARTIST_DANCES = ["All Dance Forms", "Bharatanatyam", "Kathak", "Kuchipudi", "Odissi", "Kathakali", "Mohiniyattam", "Manipuri", "Sattriya"];
+
+const ARTIST_CONFIG = {
+  path: "artists", label: "Artists", resource: "artists", single: "artist",
+  help: "The artists on the Artists page. Tick 'Featured' to show an artist in the Featured Artists row.",
+  imageField: "imageUrl", titleField: "name",
+  subFn: (r) => [r.role, r.place, r.isFeatured ? "Featured" : ""].filter(Boolean).join(" · "),
+  fields: [
+    { name: "name", label: "Name", type: "text", required: true },
+    { name: "role", label: "Title shown on the card", type: "text", required: true, hint: "e.g. Bharatanatyam Dancer. Use ' & ' to split into two lines on Featured cards" },
+    { name: "category", label: "Artist category", type: "select", options: ARTIST_CATEGORIES, default: "Dancer", required: true },
+    { name: "dance", label: "Dance form", type: "select", options: ARTIST_DANCES, default: "All Dance Forms", required: true },
+    { name: "place", label: "City and state", type: "text", hint: "e.g. Chennai, Tamil Nadu" },
+    { name: "region", label: "State (for the Location filter)", type: "text", hint: "e.g. Tamil Nadu" },
+    { name: "years", label: "Years of experience", type: "number", empty: true },
+    { name: "imageUrl", label: "Picture", type: "image" },
+    { name: "isFeatured", label: "Featured", type: "checkbox", hint: "Show in the Featured Artists row" },
+    ORDER, ACTIVE,
+  ],
+};
+
 const VENDOR_ICONS = ["Shirt", "Gem", "Bell", "Video", "Palette", "Music", "Mic", "Sparkles", "ShoppingBag", "Star", "Heart", "Award", "Users", "MapPin", "Globe"];
 
 const MARKET_CONFIGS = [
@@ -261,6 +283,9 @@ function Layout() {
           <NavLink to="/admin/event-categories">Event categories</NavLink>
           <NavLink to="/admin/event-bookings">Bookings</NavLink>
           <NavLink to="/admin/event-requests">Event requests</NavLink>
+          <span className="ad-group">Artists</span>
+          <NavLink to="/admin/artists" end>Artists</NavLink>
+          <NavLink to="/admin/artist-requests">Artist requests</NavLink>
           <span className="ad-group">Marketplace</span>
           <NavLink to="/admin/vendor-accounts">Vendor accounts</NavLink>
           {MARKET_CONFIGS.map((m) => (
@@ -340,6 +365,84 @@ function VendorAccounts() {
                     ) : (
                       <button type="button" className="ad-btn small" onClick={() => setApproved(r, true)}>Approve</button>
                     )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ---------------- artist requests ---------------- */
+
+function ArtistRequests() {
+  const call = useCall();
+  const [rows, setRows] = React.useState(null);
+  const [error, setError] = React.useState("");
+  const [info, setInfo] = React.useState("");
+
+  const load = React.useCallback(() => {
+    setError("");
+    return call("/admin/content/artistRequests").then((d) => setRows(d.items)).catch((e) => setError(e.message));
+  }, [call]);
+  React.useEffect(() => { load(); }, [load]);
+
+  const approve = async (r) => {
+    setInfo("");
+    try {
+      await call(`/admin/artist-requests/${r.id}/approve`, { method: "POST" });
+      setInfo(`${r.name} was added to Artists as a hidden profile. Open Artists, check it and tick "Show on website".`);
+      await load();
+    } catch (e) { setError(e.message); }
+  };
+  const reject = async (r) => {
+    try { await call(`/admin/content/artistRequests/${r.id}`, { method: "PUT", body: { status: "REJECTED" } }); await load(); }
+    catch (e) { setError(e.message); }
+  };
+  const remove = async (r) => {
+    if (!window.confirm("Delete this request? This cannot be undone.")) return;
+    try { await call(`/admin/content/artistRequests/${r.id}`, { method: "DELETE" }); await load(); }
+    catch (e) { setError(e.message); }
+  };
+
+  return (
+    <>
+      <h1 className="ad-h1">Artist requests</h1>
+      <p className="ad-sub">Profiles sent from the "Join as an Artist" form. Use "Add to Artists" to make a hidden profile, then check it and switch it on in Artists.</p>
+      {error && <div className="ad-alert">{error}</div>}
+      {info && <div className="ad-ok">{info}</div>}
+      {rows === null && !error && <p className="ad-sub">Loading...</p>}
+      {rows && rows.length === 0 && <div className="ad-empty">Nothing here yet.</div>}
+      {rows && rows.length > 0 && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr><th>Received</th><th>Artist</th><th>Details</th><th>Status</th><th /></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{fmtDateTime(r.createdAt)}</td>
+                  <td>
+                    {r.imageUrl && <img className="ad-thumb" src={r.imageUrl} alt="" style={{ float: "right", marginLeft: 10 }} />}
+                    <strong>{r.name}</strong>
+                    <div className="ad-subtext">{r.email}</div>
+                    <div className="ad-subtext">{r.phone}</div>
+                  </td>
+                  <td>
+                    <div>{r.category}{r.dance ? ` · ${r.dance}` : ""}</div>
+                    <div className="ad-subtext">{r.place} · {r.years} years</div>
+                    {r.link && <div className="ad-subtext"><a href={r.link} target="_blank" rel="noreferrer">{r.link}</a></div>}
+                    {r.about && <div className="ad-subtext">{r.about}</div>}
+                  </td>
+                  <td><strong>{r.status === "APPROVED" ? "Added" : r.status === "REJECTED" ? "Rejected" : "New"}</strong></td>
+                  <td className="ad-row-actions">
+                    {r.status === "NEW" && <button type="button" className="ad-btn small" onClick={() => approve(r)}>Add to Artists</button>}
+                    {r.status === "NEW" && <button type="button" className="ad-btn small" onClick={() => reject(r)}>Reject</button>}
+                    <button type="button" className="ad-btn small danger" onClick={() => remove(r)}>Delete</button>
                   </td>
                 </tr>
               ))}
@@ -1281,13 +1384,15 @@ export default function AdminApp() {
         {SECTIONS.map((s) => (
           <Route key={s.path} path={s.path} element={<Manager key={s.path} cfg={s} />} />
         ))}
-        {[...SECTIONS, ...MARKET_CONFIGS, EVENT_CATEGORY_CONFIG].flatMap((c) => [
+        {[...SECTIONS, ...MARKET_CONFIGS, EVENT_CATEGORY_CONFIG, ARTIST_CONFIG].flatMap((c) => [
           <Route key={`${c.path}-new`} path={`${c.path}/new`} element={<ItemPage key={`${c.path}-new`} cfg={c} />} />,
           <Route key={`${c.path}-edit`} path={`${c.path}/:id`} element={<ItemPage key={`${c.path}-edit`} cfg={c} />} />,
         ])}
         <Route path="events" element={<Manager key="events-module" cfg={EVENT_CONFIG} />} />
         <Route path="events/new" element={<EventEditor />} />
         <Route path="events/:id" element={<EventEditor />} />
+        <Route path="artists" element={<Manager key="artists" cfg={ARTIST_CONFIG} />} />
+        <Route path="artist-requests" element={<ArtistRequests />} />
         <Route path="event-categories" element={<Manager key="event-categories" cfg={EVENT_CATEGORY_CONFIG} />} />
         <Route path="event-bookings" element={<Requests key="bookings" kind="bookings" />} />
         <Route path="event-requests" element={<Requests key="requests" kind="submissions" />} />

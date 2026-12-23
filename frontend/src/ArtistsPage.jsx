@@ -21,52 +21,13 @@ import {
 import { useSearchParams } from "react-router-dom";
 import { PageHeader, PageHero, CategoryBar } from "./SharedLayout";
 import SiteFooter from "./SiteFooter";
+import { api } from "./api";
 import "./EventsPage.css";
 import "./ArtistsPage.css";
 
 /* =====================================
    DATA  (images live in public/images/)
 ===================================== */
-
-const FEATURED = [
-  {
-    name: "Dr. Padma Subrahmanyam",
-    role: ["Bharatanatyam Guru", "& Researcher"],
-    image: "/artists/images/featured-1.png"
-  },
-  {
-    name: "Guru Jaikishan Maharaj",
-    role: ["Kathak Maestro", "& Choreographer"],
-    image: "/images/artists/featured-2.png"
-  },
-  {
-    name: "Sujata Mohapatra",
-    role: ["Odissi Dancer", "& Guru"],
-    image: "/images/artists/featured-3.png"
-  },
-  {
-    name: "Venkata Rao",
-    role: ["Nattuvangam Artist", "& Teacher"],
-    image: "/images/artists/artist-4.png"
-  },
-  {
-    name: "Lakshmi Nair",
-    role: ["Mohiniyattam Artist", "& Choreographer"],
-    image: "/images/artists/artist-5.png"
-  }
-];
-
-const ARTISTS = [
-  { id: 1, name: "Ananya Iyer", role: "Bharatanatyam Dancer", category: "Dancer", dance: "Bharatanatyam", place: "Chennai, Tamil Nadu", region: "Tamil Nadu", years: 12, image: "/images/artists/artist-1.png" },
-  { id: 2, name: "Raghav Sharma", role: "Vocalist & Musician", category: "Musician & Vocalist", dance: "All Dance Forms", place: "Delhi", region: "Delhi", years: 18, image: "/images/artists/artist-2.png" },
-  { id: 3, name: "Meera Das", role: "Odissi Dancer", category: "Dancer", dance: "Odissi", place: "Bhubaneswar, Odisha", region: "Odisha", years: 9, image: "/images/artists/artist-3.png" },
-  { id: 4, name: "Venkata Rao", role: "Nattuvangam Artist", category: "Nattuvangam Artist", dance: "Bharatanatyam", place: "Hyderabad, Telangana", region: "Telangana", years: 25, image: "/images/artists/artist-4.png" },
-  { id: 5, name: "Lakshmi Nair", role: "Choreographer & Teacher", category: "Choreographer", dance: "Mohiniyattam", place: "Kochi, Kerala", region: "Kerala", years: 16, image: "/images/artists/artist-5.png" },
-  { id: 6, name: "Saieev Kumar", role: "Kathakali Artist", category: "Dancer", dance: "Kathakali", place: "Thrissur, Kerala", region: "Kerala", years: 22, image: "/images/artists/artist-6.png" },
-  { id: 7, name: "Kavita Menon", role: "Kuchipudi Dancer", category: "Dancer", dance: "Kuchipudi", place: "Hyderabad, Telangana", region: "Telangana", years: 7, image: "/images/artists/artist-1.png" },
-  { id: 8, name: "Rahul Verma", role: "Tabla Accompanist", category: "Accompanist", dance: "Kathak", place: "Delhi", region: "Delhi", years: 14, image: "/images/artists/artist-2.png" },
-  { id: 9, name: "Anita Devi", role: "Manipuri Guru", category: "Guru & Teacher", dance: "Manipuri", place: "Imphal, Manipur", region: "Manipur", years: 30, image: "/images/artists/artist-3.png" }
-];
 
 const DANCE_FORMS = [
   "Bharatanatyam",
@@ -90,7 +51,11 @@ const CATEGORIES = [
   "Emerging Artist"
 ];
 
-const REGIONS = Array.from(new Set(ARTISTS.map((a) => a.region))).sort();
+/* "Bharatanatyam Guru & Researcher" is shown on two lines */
+function roleLines(role) {
+  const [first, ...rest] = String(role || "").split(" & ");
+  return [first, rest.length ? "& " + rest.join(" & ") : ""];
+}
 
 const CATEGORY_TABS = [
   { label: "All Artists", key: "", Icon: UsersRound },
@@ -140,7 +105,7 @@ function matches(artist, f) {
    FILTER PANEL
 ===================================== */
 
-function FilterPanel({ draft, setDraft, onApply, onClear }) {
+function FilterPanel({ draft, setDraft, onApply, onClear, regions }) {
   const toggleExperience = (id) => {
     const has = draft.experience.includes(id);
     setDraft({
@@ -188,7 +153,7 @@ function FilterPanel({ draft, setDraft, onApply, onClear }) {
         onChange={(e) => setDraft({ ...draft, region: e.target.value })}
       >
         <option value="">All Locations</option>
-        {REGIONS.map((r) => (
+        {regions.map((r) => (
           <option key={r} value={r}>{r}</option>
         ))}
       </select>
@@ -219,10 +184,11 @@ function FilterPanel({ draft, setDraft, onApply, onClear }) {
    FEATURED ARTISTS
 ===================================== */
 
-function Featured() {
+function Featured({ items }) {
   const [start, setStart] = React.useState(0);
-  const maxStart = FEATURED.length - VISIBLE_FEATURED;
-  const shown = FEATURED.slice(start, start + VISIBLE_FEATURED);
+  const maxStart = Math.max(0, items.length - VISIBLE_FEATURED);
+  const shown = items.slice(start, start + VISIBLE_FEATURED);
+  if (items.length === 0) return null;
 
   return (
     <section className="ar-featured">
@@ -249,7 +215,7 @@ function Featured() {
             <article className="ar-featured-card" key={a.name}>
               <div
                 className="ar-featured-photo"
-                style={{ backgroundImage: `url(${a.image})` }}
+                style={a.image ? { backgroundImage: `url(${a.image})` } : { background: "#efe3c6" }}
                 role="img"
                 aria-label={a.name}
               />
@@ -257,9 +223,9 @@ function Featured() {
                 <Flower2 size={20} strokeWidth={1.5} />
                 <h3>{a.name}</h3>
                 <p>
-                  {a.role[0]}
+                  {roleLines(a.role)[0]}
                   <br />
-                  {a.role[1]}
+                  {roleLines(a.role)[1]}
                 </p>
               </div>
             </article>
@@ -300,7 +266,11 @@ function ArtistCard({ artist, liked, onLike }) {
   return (
     <article className="ar-card">
       <div className="ar-card-photo">
-        <img src={artist.image} alt={artist.name} loading="lazy" />
+        {artist.image ? (
+          <img src={artist.image} alt={artist.name} loading="lazy" />
+        ) : (
+          <div style={{ display: "grid", placeItems: "center", height: "100%", minHeight: 200, background: "#efe3c6", color: "#064b4b", fontSize: 54, fontFamily: "Georgia, serif" }}>{(artist.name || "?").charAt(0)}</div>
+        )}
         <button
           type="button"
           className={`ar-heart ${liked ? "liked" : ""}`}
@@ -377,6 +347,16 @@ export default function ArtistsPage() {
   const [filters, setFilters] = React.useState(initial);
   const [page, setPage] = React.useState(1);
   const [liked, setLiked] = React.useState([]);
+  const [data, setData] = React.useState({ artists: [], featured: [], loaded: false, failed: false });
+
+  React.useEffect(() => {
+    const withImage = (a) => ({ ...a, image: a.imageUrl || "" });
+    api("/content/artists")
+      .then((d) => setData({ artists: (d.artists || []).map(withImage), featured: (d.featured || []).map(withImage), loaded: true, failed: false }))
+      .catch(() => setData((x) => ({ ...x, loaded: true, failed: true })));
+  }, []);
+
+  const regions = Array.from(new Set(data.artists.map((a) => a.region).filter(Boolean))).sort();
 
   const applyFilters = () => {
     setFilters(draft);
@@ -398,7 +378,7 @@ export default function ArtistsPage() {
   const toggleLike = (id) =>
     setLiked((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
 
-  const visible = ARTISTS.filter((a) => matches(a, filters));
+  const visible = data.artists.filter((a) => matches(a, filters));
   const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const pageItems = visible.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
@@ -421,12 +401,13 @@ export default function ArtistsPage() {
           Icon: UserPlus,
           title: "Join as an Artist",
           text: "Create your profile, showcase your work and get opportunities",
-          href: "#join"
+          href: "/join-artist"
         }}
       />
 
       <main className="ar-layout">
         <FilterPanel
+          regions={regions}
           draft={draft}
           setDraft={setDraft}
           onApply={applyFilters}
@@ -434,7 +415,7 @@ export default function ArtistsPage() {
         />
 
         <div className="ar-main">
-          <Featured />
+          <Featured items={data.featured} />
 
           <section className="ar-explore">
             <div className="ar-explore-head">
@@ -457,7 +438,7 @@ export default function ArtistsPage() {
             </div>
 
             {pageItems.length === 0 ? (
-              <p className="ev-empty">No artists match your filters.</p>
+              <p className="ev-empty">{!data.loaded ? "Loading artists..." : data.failed ? "Artists could not be loaded. Please try again later." : data.artists.length === 0 ? "No artists have been added yet." : "No artists match your filters."}</p>
             ) : (
               <div className="ar-grid">
                 {pageItems.map((a) => (
