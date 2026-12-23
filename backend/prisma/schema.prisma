@@ -269,3 +269,18 @@ model ArtistRequest {
 
   @@index([status])
 }
+
+model MenuItem {
+  id        Int      @id @default(autoincrement())
+  label     String   @db.VarChar(60)
+  url       String   @db.VarChar(300)
+  parentId  Int?
+  showFor   String   @default("all") @db.VarChar(20)
+  newTab    Boolean  @default(false)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([parentId])
+}

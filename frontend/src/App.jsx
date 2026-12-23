@@ -18,6 +18,7 @@ import AdminApp from "./AdminApp";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { api } from "./api";
 import { SiteThemeProvider, SiteLogo } from "./SiteTheme";
+import { MenuLinks } from "./SiteMenu";
 import { HOME_DEFAULTS, HOME_TEXT } from "./homeDefaults";
 import MarketplacePage from "./MarketplacePage";
 import HomeMarketplace from "./HomeMarketplace";
@@ -83,15 +84,7 @@ function Header() {
         </a>
 
         <div className="nav-links">
-          <a className="active" href="#home" onClick={closeMenu}>Home</a>
-          <Link to="/dance-forms" onClick={closeMenu}>Dance Forms <ChevronDown size={13} /></Link>
-          <Link to="/events" onClick={closeMenu}>Events <ChevronDown size={13} /></Link>
-          <Link to="/artists" onClick={closeMenu}>Artists</Link>
-          <Link to="/academies" onClick={closeMenu}>Academies</Link>
-          <Link to="/marketplace" onClick={closeMenu}>Marketplace <ChevronDown size={13} /></Link>
-          <a href="#learn" onClick={closeMenu}>Knowledge Centre <ChevronDown size={13} /></a>
-          {user?.role === "ADMIN" && <Link to="/admin" onClick={closeMenu}>Admin Panel</Link>}
-          {user?.role === "VENDOR" && <Link to="/dashboard" onClick={closeMenu}>My dashboard</Link>}
+          <MenuLinks variant="home" onNavigate={closeMenu} />
         </div>
 
         {user ? (

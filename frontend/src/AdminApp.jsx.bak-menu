@@ -1,0 +1,1496 @@
+import React from "react";
+import { Link, NavLink, Outlet, Route, Routes, useNavigate, useParams } from "react-router-dom";
+import { api, ApiError } from "./api";
+import { useAuth } from "./AuthContext";
+import { THEME_COLORS, THEME_KEYS, THEME_NUMBERS, THEME_CHOICES, THEME_PRESETS, PRESET_KEYS, ensureFonts, HEX, contrastRatio, useSiteTheme } from "./SiteTheme";
+import "./AdminApp.css";
+import "./AdminTheme.css";
+
+/* ------------------------------------------------------------------
+   What the admin can manage. To add a new field or a new section,
+   add it here (and in the backend content.config.ts).
+------------------------------------------------------------------- */
+
+// Keep in sync with ICONS in App.jsx
+const ICON_NAMES = [
+  "CalendarDays", "Trophy", "GraduationCap", "UsersRound", "BookOpen", "Handshake", "Layers", "Music",
+  "Star", "Heart", "Globe", "Award", "Ticket", "Video", "Mic", "Sparkles", "Palette", "ShoppingBag",
+  "Users", "MapPin", "Image",
+];
+
+const ORDER = { name: "sortOrder", label: "Order", type: "number", hint: "Smaller number shows first", default: 1 };
+const ACTIVE = { name: "isActive", label: "Show on website", type: "checkbox", default: true };
+
+const SECTIONS = [
+  {
+    path: "banners", label: "Home banner", resource: "banners", single: "banner",
+    help: "Large picture at the top of the home page. Add more than one and they change automatically every 5 seconds.",
+    imageField: "imageUrl", titleField: "title",
+    fields: [
+      { name: "imageUrl", label: "Banner image", type: "image", required: true, hint: "Wide picture, about 1920 x 700 px" },
+      { name: "title", label: "Title (for your reference)", type: "text" },
+      { name: "altText", label: "Picture description (for screen readers)", type: "text" },
+      { name: "linkUrl", label: "Link when clicked (optional)", type: "text", hint: "e.g. /events or https://..." },
+      ORDER, ACTIVE,
+    ],
+  },
+  {
+    path: "quick-links", label: "Quick links", resource: "items", section: "QUICK_LINK", single: "quick link",
+    help: "The row of five icons under the banner.",
+    titleField: "title", subField: "description",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "description", label: "Short text", type: "textarea", hint: "Press Enter for a new line" },
+      { name: "icon", label: "Icon", type: "icon" },
+      { name: "linkUrl", label: "Link (optional)", type: "text", hint: "e.g. /events" },
+      ORDER, ACTIVE,
+    ],
+  },
+  {
+    path: "dance-forms", label: "Dance forms", resource: "items", section: "DANCE_FORM", single: "dance form",
+    help: "The dance picture cards on the home page. Clicking opens /dance-forms/<name> unless you set a link.",
+    imageField: "imageUrl", titleField: "title",
+    fields: [
+      { name: "title", label: "Dance name", type: "text", required: true },
+      { name: "imageUrl", label: "Picture", type: "image", required: true, hint: "Square or portrait picture" },
+      { name: "linkUrl", label: "Link (optional)", type: "text" },
+      ORDER, ACTIVE,
+    ],
+  },
+  {
+    path: "community", label: "Community points", resource: "items", section: "COMMUNITY", single: "community point",
+    help: "The four icons in the 'Unified Platform' section.",
+    titleField: "title", subField: "description",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "description", label: "Short text", type: "textarea", hint: "Press Enter for a new line" },
+      { name: "icon", label: "Icon", type: "icon" },
+      { name: "linkUrl", label: "Link (optional)", type: "text" },
+      ORDER, ACTIVE,
+    ],
+  },
+  {
+    path: "learn", label: "Learn & Explore", resource: "items", section: "LEARN", single: "card",
+    help: "The picture cards at the bottom of the home page.",
+    imageField: "imageUrl", titleField: "title", subField: "description",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "description", label: "Short text", type: "textarea" },
+      { name: "imageUrl", label: "Picture", type: "image" },
+      { name: "linkUrl", label: "Link (optional)", type: "text" },
+      ORDER, ACTIVE,
+    ],
+  },
+];
+
+const DANCES = ["All Dance Forms", "Bharatanatyam", "Kathak", "Kuchipudi", "Odissi", "Kathakali", "Mohiniyattam", "Manipuri", "Sattriya"];
+
+// Keep in sync with EVENT_ICONS in EventsPage.jsx
+const EVENT_ICONS = ["Landmark", "Trophy", "Theater", "UsersRound", "MonitorPlay", "Flower2", "CalendarDays", "Music", "Star", "Heart", "Award", "Ticket", "Mic", "Video", "Sparkles", "Globe", "BookOpen", "GraduationCap", "Palette"];
+
+const BOOKING_MODES = [
+  { value: "", label: "Automatic (follows the category)" },
+  { value: "TICKETS", label: "Book Tickets (with ticket count)" },
+  { value: "REGISTER", label: "Register Now" },
+];
+
+// The events list. Adding / editing an event opens its own page (EventEditor), not a pop-up.
+const EVENT_CONFIG = {
+  path: "events", label: "Events management", resource: "events", single: "event", page: true,
+  help: "Everything on the Events page comes from here. Upcoming / ongoing / past is worked out from the dates.",
+  imageField: "imageUrl", titleField: "title", subFn: (r) => [r.category, r.dateLabel, r.location, r.isFree ? "Free" : r.price != null ? `₹ ${Number(r.price).toLocaleString("en-IN")}` : ""].filter(Boolean).join(" · "),
+  fields: [],
+};
+
+const EVENT_CATEGORY_CONFIG = {
+  path: "event-categories", label: "Event categories", resource: "eventCategories", single: "category",
+  help: "The tabs on the Events page (Festivals, Workshops...) and the choices when adding an event. Renaming a category renames it on its events too.",
+  titleField: "name", subFn: (r) => `Tab: ${r.label || r.name} · ${r.defaultBooking === "TICKETS" ? "Book Tickets" : "Register Now"}`,
+  fields: [
+    { name: "name", label: "Category name", type: "text", required: true, hint: "e.g. Festival. Shown on each event card, in the filter and when adding an event" },
+    { name: "label", label: "Name on the tab (optional)", type: "text", hint: "The button in the bar on the Events page, e.g. Festivals. Leave empty to use the category name" },
+    { name: "icon", label: "Icon", type: "icon", icons: EVENT_ICONS },
+    { name: "defaultBooking", label: "Button for its events", type: "select", default: "TICKETS", options: [{ value: "TICKETS", label: "Book Tickets (with ticket count)" }, { value: "REGISTER", label: "Register Now" }], hint: "Each event can still override this" },
+    ORDER, ACTIVE,
+  ],
+};
+
+const ARTIST_CATEGORIES = ["Dancer", "Guru & Teacher", "Choreographer", "Musician & Vocalist", "Nattuvangam Artist", "Accompanist", "Judge & Evaluator", "Emerging Artist"];
+const ARTIST_DANCES = ["All Dance Forms", "Bharatanatyam", "Kathak", "Kuchipudi", "Odissi", "Kathakali", "Mohiniyattam", "Manipuri", "Sattriya"];
+
+const ARTIST_CONFIG = {
+  path: "artists", label: "Artists", resource: "artists", single: "artist",
+  help: "The artists on the Artists page. Tick 'Featured' to show an artist in the Featured Artists row.",
+  imageField: "imageUrl", titleField: "name",
+  subFn: (r) => [r.role, r.place, r.isFeatured ? "Featured" : ""].filter(Boolean).join(" · "),
+  fields: [
+    { name: "name", label: "Name", type: "text", required: true },
+    { name: "role", label: "Title shown on the card", type: "text", required: true, hint: "e.g. Bharatanatyam Dancer. Use ' & ' to split into two lines on Featured cards" },
+    { name: "category", label: "Artist category", type: "select", options: ARTIST_CATEGORIES, default: "Dancer", required: true },
+    { name: "dance", label: "Dance form", type: "select", options: ARTIST_DANCES, default: "All Dance Forms", required: true },
+    { name: "place", label: "City and state", type: "text", hint: "e.g. Chennai, Tamil Nadu" },
+    { name: "region", label: "State (for the Location filter)", type: "text", hint: "e.g. Tamil Nadu" },
+    { name: "years", label: "Years of experience", type: "number", empty: true },
+    { name: "imageUrl", label: "Picture", type: "image" },
+    { name: "isFeatured", label: "Featured", type: "checkbox", hint: "Show in the Featured Artists row" },
+    ORDER, ACTIVE,
+  ],
+};
+
+const VENDOR_ICONS = ["Shirt", "Gem", "Bell", "Video", "Palette", "Music", "Mic", "Sparkles", "ShoppingBag", "Star", "Heart", "Award", "Users", "MapPin", "Globe"];
+
+const MARKET_CONFIGS = [
+  {
+    path: "market-categories", label: "Marketplace categories", resource: "marketCategories", single: "category",
+    help: "The 'Browse by Category' cards on the Marketplace page.",
+    imageField: "imageUrl", titleField: "title", subField: "text",
+    fields: [
+      { name: "title", label: "Category name", type: "text", required: true },
+      { name: "text", label: "Short text", type: "textarea" },
+      { name: "imageUrl", label: "Picture", type: "image" },
+      ORDER, ACTIVE,
+    ],
+  },
+  {
+    path: "market-products", label: "Marketplace products", resource: "marketProducts", single: "product",
+    help: "Products shown on the Marketplace page. Choose a category so visitors can filter them.",
+    imageField: "imageUrl", titleField: "name",
+    selects: { categoryId: { resource: "marketCategories", label: "title" } },
+    subFn: (r, opts) => {
+      const cat = (opts.categoryId || []).find((o) => o.value === r.categoryId);
+      const price = r.price != null ? `₹ ${Number(r.price).toLocaleString("en-IN")}` : "";
+      return [price, cat ? cat.label : "No category"].filter(Boolean).join(" · ");
+    },
+    fields: [
+      { name: "name", label: "Product name", type: "text", required: true },
+      { name: "categoryId", label: "Category", type: "select" },
+      { name: "tag", label: "Label on the card", type: "text", hint: "e.g. Costume, Jewellery, Accessory" },
+      { name: "price", label: "Price (₹)", type: "number", hint: "Numbers only, e.g. 8500. Leave empty to hide the price", empty: true },
+      { name: "imageUrl", label: "Picture", type: "image" },
+      { name: "description", label: "Description (optional)", type: "textarea" },
+      { name: "showOnHome", label: "Show on the home page", type: "checkbox", hint: "Featured products row on the home page. If none are ticked, the first few are shown." },
+      ORDER, ACTIVE,
+    ],
+  },
+  {
+    path: "market-vendors", label: "Marketplace vendors", resource: "marketVendors", single: "vendor",
+    help: "The 'Featured Vendors' cards on the Marketplace page.",
+    titleField: "name", subField: "type",
+    fields: [
+      { name: "name", label: "Vendor name", type: "text", required: true },
+      { name: "type", label: "What they sell", type: "text", required: true, hint: "e.g. Costumes & Rentals" },
+      { name: "icon", label: "Icon", type: "icon", icons: VENDOR_ICONS },
+      { name: "rating", label: "Rating (0 to 5)", type: "number", step: "0.1", empty: true },
+      { name: "reviews", label: "Number of reviews", type: "number", empty: true },
+      { name: "showOnHome", label: "Show on the home page", type: "checkbox", hint: "Vendors row on the home page. If none are ticked, the first few are shown." },
+      ORDER, ACTIVE,
+    ],
+  },
+];
+
+/* ------------------------------------------------------------------ */
+
+function useCall() {
+  const { token, logout } = useAuth();
+  return React.useCallback(
+    async (path, opts = {}) => {
+      try {
+        return await api(path, { ...opts, token });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) logout(); // session expired
+        throw e;
+      }
+    },
+    [token, logout]
+  );
+}
+
+/* ---------------- login ---------------- */
+
+function AdminLogin() {
+  const { user, login, logout } = useAuth();
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [error, setError] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const res = await api("/auth/login", { method: "POST", body: { email, password } });
+      if (res.user.role !== "ADMIN") {
+        setError("This account is not an administrator.");
+      } else {
+        login(res.accessToken, res.user);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="ad-login-page">
+      <form className="ad-login" onSubmit={submit}>
+        <div className="ad-logo">LOGO<br />PLACEHOLDER</div>
+        <h1>Admin sign in</h1>
+        <p>Manage the website content.</p>
+
+        {user && user.role !== "ADMIN" && (
+          <div className="ad-alert">
+            You are signed in as {user.name}, who is not an administrator.{" "}
+            <button type="button" className="ad-link" onClick={logout}>Log out</button>
+          </div>
+        )}
+        {error && <div className="ad-alert" role="alert">{error}</div>}
+
+        <label>Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+        </label>
+        <label>Password
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+        </label>
+        <button className="ad-btn gold" disabled={busy}>{busy ? "Signing in..." : "Sign in"}</button>
+        <Link to="/" className="ad-back">← Back to website</Link>
+      </form>
+    </div>
+  );
+}
+
+/* ---------------- layout ---------------- */
+
+function Layout() {
+  const { user, logout } = useAuth();
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div className="ad-shell">
+      <aside className={`ad-side ${open ? "open" : ""}`}>
+        <div className="ad-logo small">LOGO<br />PLACEHOLDER</div>
+        <nav onClick={() => setOpen(false)}>
+          <NavLink to="/admin" end>Dashboard</NavLink>
+          <NavLink to="/admin/website-settings">Website settings</NavLink>
+          <span className="ad-group">Home page</span>
+          {SECTIONS.map((s) => (
+            <NavLink key={s.path} to={`/admin/${s.path}`}>{s.label}</NavLink>
+          ))}
+          <NavLink to="/admin/headings">Section headings</NavLink>
+          <span className="ad-group">Events</span>
+          <NavLink to="/admin/events" end>Events management</NavLink>
+          <NavLink to="/admin/events/new">Add event</NavLink>
+          <NavLink to="/admin/event-categories">Event categories</NavLink>
+          <NavLink to="/admin/event-bookings">Bookings</NavLink>
+          <NavLink to="/admin/event-requests">Event requests</NavLink>
+          <span className="ad-group">Artists</span>
+          <NavLink to="/admin/artists" end>Artists</NavLink>
+          <NavLink to="/admin/artist-requests">Artist requests</NavLink>
+          <span className="ad-group">Marketplace</span>
+          <NavLink to="/admin/vendor-accounts">Vendor accounts</NavLink>
+          {MARKET_CONFIGS.map((m) => (
+            <NavLink key={m.path} to={`/admin/${m.path}`}>{m.label.replace("Marketplace ", "").replace(/^./, (c) => c.toUpperCase())}</NavLink>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="ad-main">
+        <header className="ad-top">
+          <button type="button" className="ad-menu" onClick={() => setOpen(!open)} aria-label="Menu">☰</button>
+          <strong>Admin panel</strong>
+          <span className="ad-spacer" />
+          <Link to="/" target="_blank" className="ad-link">View website ↗</Link>
+          <span className="ad-user">{user?.name || user?.email || "Administrator"}</span>
+          <button type="button" className="ad-btn small" onClick={logout}>Log out</button>
+        </header>
+        <main className="ad-content"><Outlet /></main>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- vendor accounts ---------------- */
+
+function VendorAccounts() {
+  const call = useCall();
+  const [rows, setRows] = React.useState(null);
+  const [error, setError] = React.useState("");
+  const [info, setInfo] = React.useState("");
+
+  const load = React.useCallback(() => {
+    setError("");
+    return call("/admin/vendor-accounts").then((d) => setRows(d.items)).catch((e) => setError(e.message));
+  }, [call]);
+  React.useEffect(() => { load(); }, [load]);
+
+  const setApproved = async (row, approved) => {
+    setInfo("");
+    try {
+      await call(`/admin/vendor-accounts/${row.id}`, { method: "PUT", body: { approved } });
+      setInfo(approved ? `${row.name} is approved. Their shop and products are now on the Marketplace.` : `${row.name} is switched off. Their shop and products are hidden.`);
+      await load();
+    } catch (e) { setError(e.message); }
+  };
+
+  return (
+    <>
+      <h1 className="ad-h1">Vendor accounts</h1>
+      <p className="ad-sub">People who registered to sell on the Marketplace. Approving an account shows their shop and all their products on the website. New products from an approved vendor go live at once.</p>
+      {error && <div className="ad-alert">{error}</div>}
+      {info && <div className="ad-ok">{info}</div>}
+      {rows === null && !error && <p className="ad-sub">Loading...</p>}
+      {rows && rows.length === 0 && <div className="ad-empty">No vendors have registered yet.</div>}
+      {rows && rows.length > 0 && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr><th>Registered</th><th>Vendor</th><th>Shop</th><th>Products</th><th>Status</th><th /></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{fmtDateTime(r.createdAt)}</td>
+                  <td>
+                    <strong>{r.name}</strong>
+                    {r.orgName && <div className="ad-subtext">{r.orgName}</div>}
+                    <div className="ad-subtext">{r.email}</div>
+                    {r.phone && <div className="ad-subtext">{r.phone}</div>}
+                  </td>
+                  <td>{r.shopName || <span className="ad-subtext">Not set up yet</span>}</td>
+                  <td>{r.products}</td>
+                  <td><strong>{r.isApproved ? "Approved" : "Waiting for approval"}</strong></td>
+                  <td className="ad-row-actions">
+                    {r.isApproved ? (
+                      <button type="button" className="ad-btn small danger" onClick={() => window.confirm(`Switch off ${r.name}? Their shop and products will be hidden.`) && setApproved(r, false)}>Switch off</button>
+                    ) : (
+                      <button type="button" className="ad-btn small" onClick={() => setApproved(r, true)}>Approve</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ---------------- artist requests ---------------- */
+
+function ArtistRequests() {
+  const call = useCall();
+  const [rows, setRows] = React.useState(null);
+  const [error, setError] = React.useState("");
+  const [info, setInfo] = React.useState("");
+
+  const load = React.useCallback(() => {
+    setError("");
+    return call("/admin/content/artistRequests").then((d) => setRows(d.items)).catch((e) => setError(e.message));
+  }, [call]);
+  React.useEffect(() => { load(); }, [load]);
+
+  const approve = async (r) => {
+    setInfo("");
+    try {
+      await call(`/admin/artist-requests/${r.id}/approve`, { method: "POST" });
+      setInfo(`${r.name} was added to Artists as a hidden profile. Open Artists, check it and tick "Show on website".`);
+      await load();
+    } catch (e) { setError(e.message); }
+  };
+  const reject = async (r) => {
+    try { await call(`/admin/content/artistRequests/${r.id}`, { method: "PUT", body: { status: "REJECTED" } }); await load(); }
+    catch (e) { setError(e.message); }
+  };
+  const remove = async (r) => {
+    if (!window.confirm("Delete this request? This cannot be undone.")) return;
+    try { await call(`/admin/content/artistRequests/${r.id}`, { method: "DELETE" }); await load(); }
+    catch (e) { setError(e.message); }
+  };
+
+  return (
+    <>
+      <h1 className="ad-h1">Artist requests</h1>
+      <p className="ad-sub">Profiles sent from the "Join as an Artist" form. Use "Add to Artists" to make a hidden profile, then check it and switch it on in Artists.</p>
+      {error && <div className="ad-alert">{error}</div>}
+      {info && <div className="ad-ok">{info}</div>}
+      {rows === null && !error && <p className="ad-sub">Loading...</p>}
+      {rows && rows.length === 0 && <div className="ad-empty">Nothing here yet.</div>}
+      {rows && rows.length > 0 && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr><th>Received</th><th>Artist</th><th>Details</th><th>Status</th><th /></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{fmtDateTime(r.createdAt)}</td>
+                  <td>
+                    {r.imageUrl && <img className="ad-thumb" src={r.imageUrl} alt="" style={{ float: "right", marginLeft: 10 }} />}
+                    <strong>{r.name}</strong>
+                    <div className="ad-subtext">{r.email}</div>
+                    <div className="ad-subtext">{r.phone}</div>
+                  </td>
+                  <td>
+                    <div>{r.category}{r.dance ? ` · ${r.dance}` : ""}</div>
+                    <div className="ad-subtext">{r.place} · {r.years} years</div>
+                    {r.link && <div className="ad-subtext"><a href={r.link} target="_blank" rel="noreferrer">{r.link}</a></div>}
+                    {r.about && <div className="ad-subtext">{r.about}</div>}
+                  </td>
+                  <td><strong>{r.status === "APPROVED" ? "Added" : r.status === "REJECTED" ? "Rejected" : "New"}</strong></td>
+                  <td className="ad-row-actions">
+                    {r.status === "NEW" && <button type="button" className="ad-btn small" onClick={() => approve(r)}>Add to Artists</button>}
+                    {r.status === "NEW" && <button type="button" className="ad-btn small" onClick={() => reject(r)}>Reject</button>}
+                    <button type="button" className="ad-btn small danger" onClick={() => remove(r)}>Delete</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ---------------- dashboard ---------------- */
+
+function Dashboard() {
+  const call = useCall();
+  const [counts, setCounts] = React.useState(null);
+  const [error, setError] = React.useState("");
+
+  React.useEffect(() => {
+    let off = false;
+    Promise.all([
+      call("/admin/content/banners"),
+      call("/admin/content/items"),
+      call("/admin/content/events"),
+    ])
+      .then(([b, i, e]) => {
+        if (off) return;
+        const c = { banners: b.items, events: e.items };  // keys match each section's path
+        for (const s of SECTIONS.filter((x) => x.section)) c[s.path] = i.items.filter((r) => r.section === s.section);
+        setCounts(c);
+      })
+      .catch((err) => !off && setError(err.message));
+    return () => { off = true; };
+  }, [call]);
+
+  return (
+    <>
+      <h1 className="ad-h1">Dashboard</h1>
+      <p className="ad-sub">Everything on the home page is controlled from here. Pick a section to edit.</p>
+      {error && <div className="ad-alert">{error}</div>}
+      <div className="ad-cards">
+        {SECTIONS.map((s) => {
+          const rows = counts?.[s.path] || [];
+          return (
+            <Link key={s.path} to={`/admin/${s.path}`} className="ad-card">
+              <strong>{s.label}</strong>
+              <span className="ad-big">{counts ? rows.filter((r) => r.isActive).length : "–"}</span>
+              <small>{counts ? `showing · ${rows.length} total` : "loading..."}</small>
+            </Link>
+          );
+        })}
+        <Link to="/admin/headings" className="ad-card">
+          <strong>Section headings</strong>
+          <span className="ad-big">Aa</span>
+          <small>edit titles &amp; sub-titles</small>
+        </Link>
+        <Link to="/admin/events" className="ad-card">
+          <strong>Events management</strong>
+          <span className="ad-big">↗</span>
+          <small>manage all event listings</small>
+        </Link>
+        <Link to="/admin/event-categories" className="ad-card">
+          <strong>Event categories</strong>
+          <span className="ad-big">☰</span>
+          <small>tabs on the Events page</small>
+        </Link>
+        <Link to="/admin/event-bookings" className="ad-card">
+          <strong>Bookings</strong>
+          <span className="ad-big">✉</span>
+          <small>ticket requests &amp; registrations</small>
+        </Link>
+        <Link to="/admin/event-requests" className="ad-card">
+          <strong>Event requests</strong>
+          <span className="ad-big">✉</span>
+          <small>events sent by organizers</small>
+        </Link>
+        <Link to="/admin/website-settings" className="ad-card">
+          <strong>Website settings</strong>
+          <span className="ad-big">⚙</span>
+          <small>logo, colours and site identity</small>
+        </Link>
+        {MARKET_CONFIGS.map((m) => (
+          <Link key={m.path} to={`/admin/${m.path}`} className="ad-card">
+            <strong>{m.label}</strong>
+            <span className="ad-big">↗</span>
+            <small>{m.help.split(".")[0]}</small>
+          </Link>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* ---------------- image field ---------------- */
+
+function ImageField({ value, onChange }) {
+  const call = useCall();
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState("");
+
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { setError("Image is larger than 5 MB."); return; }
+    setBusy(true);
+    setError("");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await call("/admin/upload", { method: "POST", body: form });
+      onChange(res.url);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="ad-image">
+      {value ? <img src={value} alt="" /> : <div className="ad-noimg">No image</div>}
+      <div className="ad-image-side">
+        <label className="ad-btn small">
+          {busy ? "Uploading..." : value ? "Change image" : "Upload image"}
+          <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={pick} hidden disabled={busy} />
+        </label>
+        <input
+          type="text"
+          value={value || ""}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="or paste /images/... or https://..."
+          aria-label="Image address"
+        />
+        {error && <span className="ad-err">{error}</span>}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- add / edit form ---------------- */
+
+const toInput = (f, v) => {
+  if (f.type === "checkbox") return v === undefined ? Boolean(f.default) : Boolean(v);
+  if (f.type === "date") return v ? String(v).slice(0, 10) : "";
+  if (v === undefined || v === null) return f.default !== undefined ? f.default : "";
+  return v;
+};
+
+function EditForm({ cfg, item, onSave, onCancel, saving, error, opts = {}, asPage = false }) {
+  const [values, setValues] = React.useState(() =>
+    Object.fromEntries(cfg.fields.map((f) => [f.name, toInput(f, item?.[f.name])]))
+  );
+  const set = (name, v) => setValues((p) => ({ ...p, [name]: v }));
+
+  const submit = (e) => {
+    e.preventDefault();
+    const body = {};
+    for (const f of cfg.fields) {
+      const v = values[f.name];
+      if (f.type === "number") body[f.name] = v === "" ? (f.empty ? null : 0) : Number(v);
+      else if (f.type === "select") body[f.name] = v === "" || v === null ? null : f.options ? v : Number(v);
+      else if (f.type === "checkbox") body[f.name] = Boolean(v);
+      else if (f.type === "date") body[f.name] = v || null;
+      else body[f.name] = typeof v === "string" ? v.trim() || null : v;
+    }
+    onSave(body);
+  };
+
+  const Wrap = asPage
+    ? ({ children }) => <>{children}</>
+    : ({ children }) => <div className="ad-modal" role="dialog" aria-modal="true">{children}</div>;
+
+  return (
+    <Wrap>
+      <form className={asPage ? "ad-panel ae-form" : "ad-dialog"} onSubmit={submit}>
+        {!asPage && <h2>{item ? `Edit ${cfg.single}` : `Add ${cfg.single}`}</h2>}
+        {error && <div className="ad-alert" role="alert">{error}</div>}
+
+        {cfg.fields.map((f) => (
+          <div className="ad-field" key={f.name}>
+            {f.type === "checkbox" ? (
+              <label className="ad-check">
+                <input type="checkbox" checked={values[f.name]} onChange={(e) => set(f.name, e.target.checked)} />
+                {f.label}
+              </label>
+            ) : (
+              <>
+                <span className="ad-label">{f.label}{f.required && " *"}</span>
+                {f.type === "image" ? (
+                  <ImageField value={values[f.name]} onChange={(v) => set(f.name, v)} />
+                ) : f.type === "textarea" ? (
+                  <textarea rows={3} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)} />
+                ) : f.type === "icon" ? (
+                  <select value={values[f.name]} onChange={(e) => set(f.name, e.target.value)}>
+                    <option value="">(none)</option>
+                    {(f.icons || ICON_NAMES).map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                ) : f.type === "select" ? (
+                  <select value={values[f.name]} onChange={(e) => set(f.name, e.target.value)}>
+                    {!(f.options || []).some((o) => o && o.value === "") && <option value="">{f.options ? "Choose..." : "(none)"}</option>}
+                    {f.options
+                      ? f.options.map((o) => (typeof o === "string" ? { value: o, label: o } : o)).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)
+                      : (opts[f.name] || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                ) : (
+                  <>
+                    <input
+                      type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"}
+                      step={f.step}
+                      min={f.type === "number" ? 0 : undefined}
+                      value={values[f.name]}
+                      onChange={(e) => set(f.name, e.target.value)}
+                      required={f.required && f.type !== "image"}
+                      list={f.list ? `list-${f.name}` : undefined}
+                    />
+                    {f.list && <datalist id={`list-${f.name}`}>{f.list.map((o) => <option key={o} value={o} />)}</datalist>}
+                  </>
+                )}
+                {f.hint && <small>{f.hint}</small>}
+              </>
+            )}
+          </div>
+        ))}
+
+        <div className="ad-actions">
+          <button type="button" className="ad-btn" onClick={onCancel}>Cancel</button>
+          <button className="ad-btn gold" disabled={saving}>{saving ? "Saving..." : "Save"}</button>
+        </div>
+      </form>
+    </Wrap>
+  );
+}
+
+/* ---------------- list + add/edit/delete for one section ---------------- */
+
+/* choices for "select" fields that list other records (e.g. the category of a product) */
+function useSelectOptions(cfg) {
+  const call = useCall();
+  const [opts, setOpts] = React.useState({});
+  React.useEffect(() => {
+    let alive = true;
+    Object.entries(cfg.selects || {}).forEach(([field, src]) => {
+      call(`/admin/content/${src.resource}`)
+        .then((d) => alive && setOpts((p) => ({ ...p, [field]: d.items.map((i) => ({ value: i.id, label: i[src.label] })) })))
+        .catch(() => {});
+    });
+    return () => { alive = false; };
+  }, [call, cfg]);
+  return opts;
+}
+
+function Manager({ cfg }) {
+  const call = useCall();
+  const [rows, setRows] = React.useState(null);
+  const [error, setError] = React.useState("");
+  const [editing, setEditing] = React.useState(null); // null | "new" | row
+  const [saving, setSaving] = React.useState(false);
+  const [formError, setFormError] = React.useState("");
+
+  const opts = useSelectOptions(cfg);
+
+  const url = `/admin/content/${cfg.resource}`;
+  const load = React.useCallback(() => {
+    setError("");
+    return call(cfg.section ? `${url}?section=${cfg.section}` : url)
+      .then((d) => setRows(d.items))
+      .catch((e) => setError(e.message));
+  }, [call, cfg.section, url]);
+
+  React.useEffect(() => { setRows(null); setEditing(null); load(); }, [load]);
+
+  const save = async (body) => {
+    setSaving(true);
+    setFormError("");
+    try {
+      if (editing === "new") {
+        await call(url, { method: "POST", body: cfg.section ? { ...body, section: cfg.section } : body });
+      } else {
+        await call(`${url}/${editing.id}`, { method: "PUT", body });
+      }
+      setEditing(null);
+      await load();
+    } catch (e) {
+      setFormError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggle = async (row) => {
+    try { await call(`${url}/${row.id}`, { method: "PUT", body: { isActive: !row.isActive } }); await load(); }
+    catch (e) { setError(e.message); }
+  };
+
+  const remove = async (row) => {
+    if (!window.confirm(`Delete "${row[cfg.titleField] || "this item"}"? This cannot be undone.`)) return;
+    try { await call(`${url}/${row.id}`, { method: "DELETE" }); await load(); }
+    catch (e) { setError(e.message); }
+  };
+
+  return (
+    <>
+      <div className="ad-head">
+        <div>
+          <h1 className="ad-h1">{cfg.label}</h1>
+          <p className="ad-sub">{cfg.help}</p>
+        </div>
+        {cfg.page !== false ? (
+          <Link to={`/admin/${cfg.path}/new`} className="ad-btn gold">+ Add {cfg.single}</Link>
+        ) : (
+          <button type="button" className="ad-btn gold" onClick={() => { setFormError(""); setEditing("new"); }}>
+            + Add {cfg.single}
+          </button>
+        )}
+      </div>
+
+      {error && <div className="ad-alert">{error}</div>}
+      {rows === null && !error && <p className="ad-sub">Loading...</p>}
+      {rows && rows.length === 0 && <div className="ad-empty">Nothing here yet. Click “Add {cfg.single}”.</div>}
+
+      {rows && rows.length > 0 && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr>
+                {cfg.imageField && <th>Picture</th>}
+                <th>Details</th>
+                <th>Order</th>
+                <th>Status</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id} className={r.isActive ? "" : "off"}>
+                  {cfg.imageField && (
+                    <td>{r[cfg.imageField] ? <img className="ad-thumb" src={r[cfg.imageField]} alt="" /> : <span className="ad-noimg tiny">–</span>}</td>
+                  )}
+                  <td>
+                    <strong>{r[cfg.titleField] || "(no title)"}</strong>
+                    {cfg.subFn && <div className="ad-subtext">{cfg.subFn(r, opts)}</div>}
+                    {cfg.subField && r[cfg.subField] && <div className="ad-subtext">{String(r[cfg.subField]).replace(/\n/g, " ")}</div>}
+                    {r.endDate && <div className="ad-subtext">Hides after {String(r.endDate).slice(0, 10)}</div>}
+                  </td>
+                  <td>{r.sortOrder}</td>
+                  <td>
+                    <button type="button" className={`ad-pill ${r.isActive ? "on" : ""}`} onClick={() => toggle(r)}>
+                      {r.isActive ? "Showing" : "Hidden"}
+                    </button>
+                  </td>
+                  <td className="ad-row-actions">
+                    {cfg.page !== false ? (
+                      <Link to={`/admin/${cfg.path}/${r.id}`} className="ad-btn small">Edit</Link>
+                    ) : (
+                      <button type="button" className="ad-btn small" onClick={() => { setFormError(""); setEditing(r); }}>Edit</button>
+                    )}
+                    <button type="button" className="ad-btn small danger" onClick={() => remove(r)}>Delete</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {editing && (
+        <EditForm
+          key={editing === "new" ? "new" : editing.id}
+          cfg={cfg}
+          item={editing === "new" ? null : editing}
+          saving={saving}
+          opts={opts}
+          error={formError}
+          onSave={save}
+          onCancel={() => setEditing(null)}
+        />
+      )}
+    </>
+  );
+}
+
+/* ---------------- add / edit one item (a full page) ---------------- */
+
+function ItemPage({ cfg }) {
+  const call = useCall();
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const isNew = !id || id === "new";
+  const opts = useSelectOptions(cfg);
+  const [item, setItem] = React.useState(isNew ? null : undefined); // undefined = loading
+  const [error, setError] = React.useState("");
+  const [saving, setSaving] = React.useState(false);
+  const url = `/admin/content/${cfg.resource}`;
+
+  React.useEffect(() => {
+    if (isNew) { setItem(null); return; }
+    let alive = true;
+    call(cfg.section ? `${url}?section=${cfg.section}` : url)
+      .then((d) => {
+        if (!alive) return;
+        const row = d.items.find((x) => String(x.id) === String(id));
+        if (row) setItem(row); else { setItem(null); setError("Not found."); }
+      })
+      .catch((e) => alive && setError(e.message));
+    return () => { alive = false; };
+  }, [call, cfg, url, id, isNew]);
+
+  const save = async (body) => {
+    setSaving(true); setError("");
+    try {
+      if (isNew) await call(url, { method: "POST", body: cfg.section ? { ...body, section: cfg.section } : body });
+      else await call(`${url}/${id}`, { method: "PUT", body });
+      navigate(`/admin/${cfg.path}`);
+    } catch (e) {
+      setError(e.message);
+      window.scrollTo(0, 0);
+    } finally { setSaving(false); }
+  };
+
+  return (
+    <>
+      <div className="ad-head">
+        <div>
+          <h1 className="ad-h1">{isNew ? `Add ${cfg.single}` : `Edit ${cfg.single}`}</h1>
+          <p className="ad-sub">{cfg.help}</p>
+        </div>
+        <Link to={`/admin/${cfg.path}`} className="ad-btn">← Back</Link>
+      </div>
+      {error && <div className="ad-alert" role="alert">{error}</div>}
+      {item === undefined && !error && <p className="ad-sub">Loading...</p>}
+      {item !== undefined && (isNew || item) && (
+        <EditForm
+          key={isNew ? "new" : item.id}
+          asPage
+          cfg={cfg}
+          item={isNew ? null : item}
+          saving={saving}
+          opts={opts}
+          error=""
+          onSave={save}
+          onCancel={() => navigate(`/admin/${cfg.path}`)}
+        />
+      )}
+    </>
+  );
+}
+
+/* ---------------- section headings ---------------- */
+
+function Headings() {
+  const call = useCall();
+  const [data, setData] = React.useState(null);
+  const [values, setValues] = React.useState({});
+  const [error, setError] = React.useState("");
+  const [saved, setSaved] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    call("/admin/settings")
+      .then((d) => { setData(d); setValues(d.settings); })
+      .catch((e) => setError(e.message));
+  }, [call]);
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true); setError(""); setSaved(false);
+    try {
+      const body = Object.fromEntries(Object.keys(data.labels).map((k) => [k, values[k] ?? ""]));
+      const d = await call("/admin/settings", { method: "PUT", body });
+      setData(d); setValues(d.settings); setSaved(true);
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <>
+      <h1 className="ad-h1">Section headings</h1>
+      <p className="ad-sub">The titles and sub-titles above each home page section.</p>
+      {error && <div className="ad-alert">{error}</div>}
+      {!data && !error && <p className="ad-sub">Loading...</p>}
+      {data && (
+        <form className="ad-panel" onSubmit={save}>
+          {Object.entries(data.labels).map(([key, label]) => (
+            <div className="ad-field" key={key}>
+              <span className="ad-label">{label}</span>
+              <input type="text" value={values[key] ?? ""} maxLength={500} onChange={(e) => setValues({ ...values, [key]: e.target.value })} />
+            </div>
+          ))}
+          <div className="ad-actions">
+            {saved && <span className="ad-ok">Saved ✓</span>}
+            <button className="ad-btn gold" disabled={busy}>{busy ? "Saving..." : "Save headings"}</button>
+          </div>
+        </form>
+      )}
+    </>
+  );
+}
+
+
+/* ---------------- website settings (logo, favicon, colours) ---------------- */
+
+function ColorField({ spec, value, onChange }) {
+  const current = value || spec.def;
+  const [draft, setDraft] = React.useState(current);
+  React.useEffect(() => setDraft(current), [current]);
+
+  // a colour equal to the built-in one is stored as "" (= default)
+  const commit = (v) => onChange(v.toLowerCase() === spec.def.toLowerCase() ? "" : v.toLowerCase());
+  const typed = (v) => {
+    const withHash = v.startsWith("#") ? v : "#" + v;
+    setDraft(withHash);
+    if (HEX.test(withHash)) commit(withHash);
+  };
+
+  return (
+    <div className="at-row">
+      <div className="at-info">
+        <strong>{spec.label}</strong>
+        <small>{spec.help}</small>
+      </div>
+      <input className="at-swatch" type="color" value={current} onChange={(e) => commit(e.target.value)} aria-label={spec.label} />
+      <input className={`at-hex ${HEX.test(draft) ? "" : "bad"}`} value={draft} maxLength={7} onChange={(e) => typed(e.target.value)} aria-label={`${spec.label} code`} />
+      <button type="button" className="ad-btn small" disabled={!value} onClick={() => onChange("")}>
+        {value ? "Reset" : "Default"}
+      </button>
+    </div>
+  );
+}
+
+function NumberField({ spec, value, onChange }) {
+  const has = value !== "" && value !== undefined && value !== null;
+  const current = has ? Number(value) : spec.def;
+  return (
+    <div className="at-row">
+      <div className="at-info">
+        <strong>{spec.label}</strong>
+        <small>{spec.help || `${spec.min} to ${spec.max} px`}</small>
+      </div>
+      <input className="at-range" type="range" min={spec.min} max={spec.max} value={Math.min(spec.max, Math.max(spec.min, current))} onChange={(e) => onChange(e.target.value)} aria-label={spec.label} />
+      <input className="at-num" type="number" min={spec.min} max={spec.max} value={has ? value : ""} placeholder={String(spec.def)} onChange={(e) => onChange(e.target.value)} aria-label={`${spec.label} in pixels`} />
+      <span className="at-unit">px</span>
+      <button type="button" className="ad-btn small" disabled={!has} onClick={() => onChange("")}>{has ? "Reset" : "Default"}</button>
+    </div>
+  );
+}
+
+function ChoiceField({ spec, value, onChange }) {
+  return (
+    <div className="at-row">
+      <div className="at-info">
+        <strong>{spec.label}</strong>
+        <small>{spec.help}</small>
+      </div>
+      <select className="at-select" value={value || ""} onChange={(e) => onChange(e.target.value)} aria-label={spec.label}>
+        <option value="">Default (as designed)</option>
+        {spec.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+    </div>
+  );
+}
+
+function ThemePresets({ onPick }) {
+  return (
+    <div className="at-presets">
+      {THEME_PRESETS.map((t) => (
+        <button type="button" key={t.name} className="at-preset" onClick={() => onPick(t)}>
+          <span className="at-preset-swatch">{t.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>
+          <strong>{t.name}</strong>
+          <small>{t.note}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function WebsiteSettings() {
+  const call = useCall();
+  const { update } = useSiteTheme();
+  const [values, setValues] = React.useState(null); // only customised settings; "" or missing = default
+  const [error, setError] = React.useState("");
+  const [saved, setSaved] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    call("/admin/settings")
+      .then((d) => setValues(Object.fromEntries(THEME_KEYS.filter((k) => d.settings[k]).map((k) => [k, d.settings[k]]))))
+      .catch((e) => setError(e.message));
+  }, [call]);
+
+  React.useEffect(() => {
+    if (values) ensureFonts(values);
+    return () => { try { ensureFonts(JSON.parse(localStorage.getItem("cdp_theme") || "{}")); } catch { /* ignore */ } };
+  }, [values]);
+
+  if (!values) {
+    return (
+      <>
+        <h1 className="ad-h1">Website settings</h1>
+        {error ? <div className="ad-alert">{error}</div> : <p className="ad-sub">Loading...</p>}
+      </>
+    );
+  }
+
+  const set = (key) => (v) => { setValues((p) => ({ ...p, [key]: v })); setSaved(false); };
+  const c = Object.fromEntries(THEME_COLORS.map((x) => [x.key, values[x.key] || x.def]));
+  const logo = values.site_logo_url || "";
+  const RADIUS = { sharp: 0, small: 6, medium: 14, large: 24 };
+  const SHADOW = { none: "none", soft: "0 6px 18px rgba(0,0,0,.08)", strong: "0 12px 32px rgba(0,0,0,.22)" };
+  const radius = RADIUS[values.corner_style] ?? 8;
+  const shadow = SHADOW[values.card_shadow] || "none";
+  const logoPx = Math.round(Math.min(160, Math.max(24, Number(values.logo_height) || 58)) * 0.55);
+  const heroPx = Math.round((Number(values.hero_height) || 430) * 0.22);
+
+  // readability checks, shown as gentle warnings
+  const warnings = [];
+  if (contrastRatio(c.color_text, c.color_background) < 4.5) warnings.push("Text colour is hard to read on the page background.");
+  if (contrastRatio(c.color_text, c.color_card) < 4.5) warnings.push("Text colour is hard to read on the card background.");
+  if (contrastRatio("#ffffff", c.color_primary) < 4.5) warnings.push("White text on the primary colour is hard to read (header and buttons).");
+  if (contrastRatio(c.color_primary, c.color_secondary) < 3) warnings.push("Primary text on the gold buttons is hard to read.");
+
+  const save = async (e) => {
+    e.preventDefault();
+    setError(""); setSaved(false);
+    const bad = THEME_COLORS.find((x) => values[x.key] && !HEX.test(values[x.key]));
+    if (bad) { setError(`${bad.label} must be a code like #064b4b.`); return; }
+    const badNum = THEME_NUMBERS.find((n) => values[n.key] && !(/^\d{1,4}$/.test(String(values[n.key])) && Number(values[n.key]) >= n.min && Number(values[n.key]) <= n.max));
+    if (badNum) { setError(`${badNum.label} must be a whole number from ${badNum.min} to ${badNum.max}.`); return; }
+    setBusy(true);
+    try {
+      const body = Object.fromEntries(THEME_KEYS.map((k) => [k, values[k] || ""]));
+      const d = await call("/admin/settings", { method: "PUT", body });
+      update(d.settings); // the website uses the new look straight away
+      setSaved(true);
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <>
+      <h1 className="ad-h1">Website settings</h1>
+      <p className="ad-sub">Logo, favicon and colours used on every page of the website. Changes apply as soon as you save.</p>
+      {error && <div className="ad-alert" role="alert">{error}</div>}
+
+      <form onSubmit={save}>
+        <div className="ad-panel at-panel">
+          <h2>Theme presets</h2>
+          <p className="ad-sub">Pick a ready-made look. It sets colours, fonts, corners and shadow. Your logo and sizes stay. You can still change anything below, and nothing changes on the website until you save.</p>
+          <ThemePresets onPick={(t) => { setValues((p) => ({ ...Object.fromEntries(Object.entries(p).filter(([k]) => !PRESET_KEYS.includes(k))), ...t.values })); setSaved(false); }} />
+
+          <h2>Logo &amp; favicon</h2>
+          <div className="ad-field">
+            <span className="ad-label">Website logo</span>
+            <ImageField value={logo} onChange={set("site_logo_url")} />
+            <small>Shown in the header, footer and login page. A PNG with a transparent background works best.</small>
+          </div>
+          <div className="ad-field">
+            <span className="ad-label">Favicon (browser tab icon)</span>
+            <ImageField value={values.site_favicon_url || ""} onChange={set("site_favicon_url")} />
+            <small>Small square picture, for example 64 x 64 px.</small>
+          </div>
+
+          <h2>Logo size</h2>
+          <p className="ad-sub">Make a small logo bigger or a large one smaller. Empty means the built-in size.</p>
+          {THEME_NUMBERS.filter((n) => n.key.includes("logo")).map((spec) => (
+            <NumberField key={spec.key} spec={spec} value={values[spec.key] || ""} onChange={set(spec.key)} />
+          ))}
+
+          <h2>Home banner</h2>
+          <p className="ad-sub">Size and fit of the big picture at the top of the home page. The picture itself is set in Home banner.</p>
+          {THEME_NUMBERS.filter((n) => n.key.startsWith("hero")).map((spec) => (
+            <NumberField key={spec.key} spec={spec} value={values[spec.key] || ""} onChange={set(spec.key)} />
+          ))}
+          {THEME_CHOICES.filter((c) => c.key.startsWith("hero")).map((spec) => (
+            <ChoiceField key={spec.key} spec={spec} value={values[spec.key] || ""} onChange={set(spec.key)} />
+          ))}
+
+          <h2>Brand colours</h2>
+          <p className="ad-sub">Darker and lighter shades of the primary colour are created automatically.</p>
+          {THEME_COLORS.map((spec) => (
+            <ColorField key={spec.key} spec={spec} value={values[spec.key] || ""} onChange={set(spec.key)} />
+          ))}
+
+          <h2>Fonts and shape</h2>
+          <p className="ad-sub">Fonts load from Google Fonts. These settings do not change this admin panel.</p>
+          {THEME_CHOICES.filter((c) => !c.key.startsWith("hero")).map((spec) => (
+            <ChoiceField key={spec.key} spec={spec} value={values[spec.key] || ""} onChange={set(spec.key)} />
+          ))}
+
+          {warnings.map((w) => <div className="ad-alert" key={w}>{w}</div>)}
+
+          <h2>Preview</h2>
+          <div className="at-preview" style={{ background: c.color_background, color: c.color_text, borderColor: c.color_line, fontFamily: values.font_body ? `'${values.font_body}', sans-serif` : undefined, borderRadius: radius }}>
+            <div className="at-bar" style={{ background: c.color_primary }}>
+              {logo ? <img src={logo} alt="" style={{ height: logoPx, maxHeight: "none", maxWidth: 200 }} /> : <span className="at-logo" style={{ borderColor: c.color_secondary_light, color: c.color_secondary_light }}>LOGO</span>}
+              <span>Home</span><span>Events</span><span>Marketplace</span>
+            </div>
+            <div className="at-hero" style={{ height: heroPx, background: c.color_primary }}>
+              <span>Home banner, {Number(values.hero_height) || "automatic"}{values.hero_height ? " px" : ""}</span>
+            </div>
+            <div className="at-body">
+              <h3 style={{ color: c.color_primary, fontFamily: values.font_heading ? `'${values.font_heading}', serif` : undefined }}>Celebrating India's classical dance heritage</h3>
+              <div className="at-card" style={{ background: c.color_card, borderColor: c.color_line, borderRadius: radius, boxShadow: shadow }}>
+                <strong>Classical Dance Festival 2027</strong>
+                <p>Kalakshetra Auditorium, Chennai</p>
+              </div>
+              <div className="at-buttons">
+                <button type="button" style={{ background: c.color_primary, color: "#fff", borderRadius: radius }}>Primary button</button>
+                <button type="button" style={{ background: `linear-gradient(${c.color_secondary_light}, ${c.color_secondary})`, color: c.color_primary, borderRadius: radius }}>Gold button</button>
+              </div>
+            </div>
+          </div>
+
+          <div className="ad-actions">
+            {saved && <span className="ad-ok">Saved ✓ The website now uses this look.</span>}
+            <button type="button" className="ad-btn" onClick={() => { setValues({}); setSaved(false); }}>Reset everything to default</button>
+            <button className="ad-btn gold" disabled={busy}>{busy ? "Saving..." : "Save website settings"}</button>
+          </div>
+        </div>
+      </form>
+    </>
+  );
+}
+
+/* ---------------- add / edit an event (a full page) ---------------- */
+
+const EMPTY_EVENT = {
+  title: "", category: "", danceForm: "", startDate: "", endDate: "", venue: "", city: "",
+  ticketType: "Paid", price: "", bookingMode: "", description: "", organizer: "",
+  imageUrl: "", linkUrl: "", showOnHome: true, sortOrder: 1, isActive: true,
+};
+
+const fromRow = (r) => ({
+  title: r.title || "", category: r.category || "", danceForm: r.danceForm || "",
+  startDate: r.startDate ? String(r.startDate).slice(0, 10) : "", endDate: r.endDate ? String(r.endDate).slice(0, 10) : "",
+  venue: r.venue || "", city: r.city || "", ticketType: r.isFree ? "Free" : "Paid", price: r.price ?? "",
+  bookingMode: r.bookingMode || "", description: r.description || "", organizer: r.organizer || "",
+  imageUrl: r.imageUrl || "", linkUrl: r.linkUrl || "", showOnHome: r.showOnHome !== false,
+  sortOrder: r.sortOrder ?? 1, isActive: r.isActive !== false,
+});
+
+function EventEditor() {
+  const call = useCall();
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const isNew = !id || id === "new";
+  const [cats, setCats] = React.useState([]);
+  const [form, setForm] = React.useState(isNew ? EMPTY_EVENT : null);
+  const [error, setError] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
+  const setVal = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
+
+  React.useEffect(() => {
+    let alive = true;
+    call("/admin/content/eventCategories").then((d) => alive && setCats(d.items)).catch((e) => alive && setError(e.message));
+    if (!isNew) {
+      call("/admin/content/events")
+        .then((d) => {
+          if (!alive) return;
+          const row = d.items.find((x) => String(x.id) === String(id));
+          if (row) setForm(fromRow(row)); else setError("Event not found.");
+        })
+        .catch((e) => alive && setError(e.message));
+    }
+    return () => { alive = false; };
+  }, [call, id, isNew]);
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true); setError("");
+    const text = (v) => (typeof v === "string" ? v.trim() || null : v);
+    const free = form.ticketType === "Free";
+    const body = {
+      title: text(form.title), category: text(form.category), danceForm: text(form.danceForm),
+      startDate: form.startDate || null, endDate: form.endDate || null,
+      venue: text(form.venue), city: text(form.city),
+      isFree: free, price: free || form.price === "" ? null : Number(form.price),
+      bookingMode: form.bookingMode || null, description: text(form.description), organizer: text(form.organizer),
+      imageUrl: text(form.imageUrl), linkUrl: text(form.linkUrl),
+      showOnHome: Boolean(form.showOnHome), sortOrder: Number(form.sortOrder) || 0, isActive: Boolean(form.isActive),
+    };
+    try {
+      if (isNew) await call("/admin/content/events", { method: "POST", body });
+      else await call(`/admin/content/events/${id}`, { method: "PUT", body });
+      navigate("/admin/events");
+    } catch (err) {
+      setError(err.message);
+      window.scrollTo(0, 0);
+    } finally { setBusy(false); }
+  };
+
+  const names = cats.map((c) => c.name);
+  if (form && form.category && !names.includes(form.category)) names.push(form.category);
+
+  return (
+    <>
+      <div className="ad-head">
+        <div>
+          <h1 className="ad-h1">{isNew ? "Add event" : "Edit event"}</h1>
+          <p className="ad-sub">Enter the event information below. Save as hidden if you are not ready to publish.</p>
+        </div>
+        <Link to="/admin/events" className="ad-btn">← Back to events</Link>
+      </div>
+
+      {error && <div className="ad-alert" role="alert">{error}</div>}
+      {!form && !error && <p className="ad-sub">Loading...</p>}
+
+      {form && (
+        <form className="ae-form ad-panel" onSubmit={save}>
+          <h2 className="ae-sec">Basic information</h2>
+          <div className="ae-grid">
+            <label className="ad-field"><span className="ad-label">Event name *</span>
+              <input type="text" value={form.title} onChange={set("title")} required maxLength={200} />
+            </label>
+            <label className="ad-field"><span className="ad-label">Event type *</span>
+              <select value={form.category} onChange={set("category")} required>
+                <option value="">Choose...</option>
+                {names.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+              <small>The list comes from “Event categories”</small>
+            </label>
+            <label className="ad-field"><span className="ad-label">Dance form</span>
+              <input type="text" list="ae-dances" value={form.danceForm} onChange={set("danceForm")} maxLength={60} />
+              <datalist id="ae-dances">{DANCES.map((d) => <option key={d} value={d} />)}</datalist>
+            </label>
+            <label className="ad-field"><span className="ad-label">Organizer</span>
+              <input type="text" value={form.organizer} onChange={set("organizer")} maxLength={200} />
+            </label>
+            <label className="ad-field"><span className="ad-label">Start date *</span>
+              <input type="date" value={form.startDate} onChange={set("startDate")} required />
+            </label>
+            <label className="ad-field"><span className="ad-label">End date</span>
+              <input type="date" value={form.endDate} min={form.startDate || undefined} onChange={set("endDate")} />
+              <small>Empty = one-day event. It moves to “Past” after this day</small>
+            </label>
+            <label className="ad-field"><span className="ad-label">Venue *</span>
+              <input type="text" value={form.venue} onChange={set("venue")} required maxLength={200} />
+            </label>
+            <label className="ad-field"><span className="ad-label">City *</span>
+              <input type="text" value={form.city} onChange={set("city")} required maxLength={100} />
+              <small>Type Online for online events</small>
+            </label>
+          </div>
+
+          <h2 className="ae-sec">Tickets &amp; registration</h2>
+          <label className="ad-check">
+            <input type="checkbox" checked={form.ticketType === "Free"} onChange={(e) => setForm((f) => ({ ...f, ticketType: e.target.checked ? "Free" : "Paid", price: e.target.checked ? "" : f.price }))} />
+            Free event
+          </label>
+          {form.ticketType === "Paid" && (
+            <label className="ad-field"><span className="ad-label">Ticket price (₹) *</span>
+              <input type="number" min={0} max={10000000} value={form.price} onChange={set("price")} required />
+              <small>Per person</small>
+            </label>
+          )}
+          <label className="ad-field"><span className="ad-label">Website button</span>
+            <select value={form.bookingMode} onChange={set("bookingMode")}>
+              {BOOKING_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+            </select>
+            <small>Book Tickets asks for a ticket count; Register Now does not. Automatic follows the event type</small>
+          </label>
+
+          <h2 className="ae-sec">Event content</h2>
+          <label className="ad-field"><span className="ad-label">About the event</span>
+            <textarea rows={6} value={form.description} onChange={set("description")} maxLength={2000} />
+            <small>Shown on the event's page. Press Enter for a new line</small>
+          </label>
+          <div className="ad-field"><span className="ad-label">Event image</span>
+            <ImageField value={form.imageUrl} onChange={setVal("imageUrl")} />
+          </div>
+          <label className="ad-field"><span className="ad-label">Website link (optional)</span>
+            <input type="text" value={form.linkUrl} onChange={set("linkUrl")} maxLength={500} placeholder="https://..." />
+          </label>
+
+          <h2 className="ae-sec">Publishing</h2>
+          <div className="ae-grid">
+            <label className="ad-field"><span className="ad-label">Display order</span>
+              <input type="number" min={0} value={form.sortOrder} onChange={set("sortOrder")} />
+              <small>Smaller number shows first</small>
+            </label>
+            <label className="ad-check ae-aligned"><input type="checkbox" checked={form.showOnHome} onChange={set("showOnHome")} /> Show on home page</label>
+          </div>
+          <label className="ad-check"><input type="checkbox" checked={form.isActive} onChange={set("isActive")} /> Publish event on website</label>
+
+          <div className="ae-actions">
+            <Link to="/admin/events" className="ad-btn">Cancel</Link>
+            <button className="ad-btn gold" disabled={busy}>{busy ? "Saving..." : isNew ? "Create event" : "Save changes"}</button>
+          </div>
+        </form>
+      )}
+    </>
+  );
+}
+
+/* ---------------- bookings & event requests (created by visitors) ---------------- */
+
+const fmtDateTime = (v) => { try { return new Date(v).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }); } catch { return ""; } };
+
+function Requests({ kind }) {
+  const call = useCall();
+  const isBook = kind === "bookings";
+  const resource = isBook ? "eventBookings" : "eventSubmissions";
+  const statuses = isBook ? ["NEW", "CONFIRMED", "CANCELLED"] : ["NEW", "APPROVED", "REJECTED"];
+  const [rows, setRows] = React.useState(null);
+  const [error, setError] = React.useState("");
+  const [info, setInfo] = React.useState("");
+
+  const load = React.useCallback(() => {
+    setError("");
+    return call(`/admin/content/${resource}`).then((d) => setRows(d.items)).catch((e) => setError(e.message));
+  }, [call, resource]);
+  React.useEffect(() => { setRows(null); setInfo(""); load(); }, [load]);
+
+  const setStatus = async (row, status) => {
+    try { await call(`/admin/content/${resource}/${row.id}`, { method: "PUT", body: { status } }); await load(); }
+    catch (e) { setError(e.message); }
+  };
+  const remove = async (row) => {
+    if (!window.confirm("Delete this entry? This cannot be undone.")) return;
+    try { await call(`/admin/content/${resource}/${row.id}`, { method: "DELETE" }); await load(); }
+    catch (e) { setError(e.message); }
+  };
+  const makeEvent = async (row) => {
+    setInfo(""); setError("");
+    try {
+      await call(`/admin/event-submissions/${row.id}/approve`, { method: "POST" });
+      setInfo("A hidden draft was created in Events management. Open it, add a picture and switch it on to publish.");
+      await load();
+    } catch (e) { setError(e.message); }
+  };
+
+  const StatusSelect = ({ row }) => (
+    <select value={row.status} onChange={(e) => setStatus(row, e.target.value)} aria-label="Status">
+      {statuses.map((x) => <option key={x} value={x}>{x[0] + x.slice(1).toLowerCase()}</option>)}
+    </select>
+  );
+
+  return (
+    <>
+      <h1 className="ad-h1">{isBook ? "Bookings & registrations" : "Event requests"}</h1>
+      <p className="ad-sub">
+        {isBook
+          ? "Ticket requests and registrations made on the Events page. Contact the person, then mark it Confirmed or Cancelled."
+          : "Events sent from the 'Organize an Event' form. Use 'Create event' to make a hidden draft in Events management."}
+      </p>
+      {error && <div className="ad-alert">{error}</div>}
+      {info && <div className="ad-ok">{info}</div>}
+      {rows === null && !error && <p className="ad-sub">Loading...</p>}
+      {rows && rows.length === 0 && <div className="ad-empty">Nothing here yet.</div>}
+      {rows && rows.length > 0 && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr>
+                <th>Received</th>
+                <th>{isBook ? "Event" : "Event details"}</th>
+                <th>{isBook ? "Person" : "Organizer"}</th>
+                {isBook && <th>Seats</th>}
+                {isBook && <th>Payment</th>}
+                <th>Status</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{fmtDateTime(r.createdAt)}</td>
+                  {isBook ? (
+                    <td>
+                      <strong>{r.event?.title || "(deleted event)"}</strong>
+                      <div className="ad-subtext">{r.kind === "BOOKING" ? "Ticket request" : "Registration"}</div>
+                      {r.note && <div className="ad-subtext">“{r.note}”</div>}
+                    </td>
+                  ) : (
+                    <td>
+                      {r.imageUrl && <img className="ad-thumb" src={r.imageUrl} alt="" style={{ float: "right", marginLeft: 10 }} />}
+                      <strong>{r.title}</strong>
+                      <div className="ad-subtext">{r.eventType}{r.danceForm ? ` · ${r.danceForm}` : ""}</div>
+                      <div className="ad-subtext">{String(r.startDate).slice(0, 10)}{r.endDate && String(r.endDate).slice(0, 10) !== String(r.startDate).slice(0, 10) ? ` to ${String(r.endDate).slice(0, 10)}` : ""} · {r.venue}, {r.city}</div>
+                      <div className="ad-subtext">{r.isFree ? "Free" : r.price != null ? `₹ ${Number(r.price).toLocaleString("en-IN")}` : "Price not given"}</div>
+                      {r.description && <div className="ad-subtext">{r.description}</div>}
+                    </td>
+                  )}
+                  <td>
+                    <strong>{isBook ? r.name : r.organizerName}</strong>
+                    <div className="ad-subtext">{r.email}</div>
+                    {r.phone && <div className="ad-subtext">{r.phone}</div>}
+                  </td>
+                  {isBook && <td>{r.seats}</td>}
+                  {isBook && (
+                    <td>
+                      {r.paymentStatus === "PAID" ? <strong>Paid</strong> : r.paymentStatus === "PENDING" ? "Not paid yet" : r.paymentStatus === "FAILED" ? "Failed" : "-"}
+                      {r.amount != null && <div className="ad-subtext">₹ {Number(r.amount).toLocaleString("en-IN")}</div>}
+                      {r.razorpayPaymentId && <div className="ad-subtext">{r.razorpayPaymentId}</div>}
+                    </td>
+                  )}
+                  <td><StatusSelect row={r} /></td>
+                  <td className="ad-row-actions">
+                    {!isBook && r.status !== "APPROVED" && (
+                      <button type="button" className="ad-btn small" onClick={() => makeEvent(r)}>Create event</button>
+                    )}
+                    <button type="button" className="ad-btn small danger" onClick={() => remove(r)}>Delete</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ---------------- entry ---------------- */
+
+export default function AdminApp() {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="ad-login-page"><p className="ad-sub">Loading...</p></div>;
+  if (!user || user.role !== "ADMIN") return <AdminLogin />;
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Dashboard />} />
+        {SECTIONS.map((s) => (
+          <Route key={s.path} path={s.path} element={<Manager key={s.path} cfg={s} />} />
+        ))}
+        {[...SECTIONS, ...MARKET_CONFIGS, EVENT_CATEGORY_CONFIG, ARTIST_CONFIG].flatMap((c) => [
+          <Route key={`${c.path}-new`} path={`${c.path}/new`} element={<ItemPage key={`${c.path}-new`} cfg={c} />} />,
+          <Route key={`${c.path}-edit`} path={`${c.path}/:id`} element={<ItemPage key={`${c.path}-edit`} cfg={c} />} />,
+        ])}
+        <Route path="events" element={<Manager key="events-module" cfg={EVENT_CONFIG} />} />
+        <Route path="events/new" element={<EventEditor />} />
+        <Route path="events/:id" element={<EventEditor />} />
+        <Route path="artists" element={<Manager key="artists" cfg={ARTIST_CONFIG} />} />
+        <Route path="artist-requests" element={<ArtistRequests />} />
+        <Route path="event-categories" element={<Manager key="event-categories" cfg={EVENT_CATEGORY_CONFIG} />} />
+        <Route path="event-bookings" element={<Requests key="bookings" kind="bookings" />} />
+        <Route path="event-requests" element={<Requests key="requests" kind="submissions" />} />
+        <Route path="website-settings" element={<WebsiteSettings />} />
+        {MARKET_CONFIGS.map((m) => (
+          <Route key={m.path} path={m.path} element={<Manager key={m.path} cfg={m} />} />
+        ))}
+        <Route path="vendor-accounts" element={<VendorAccounts />} />
+        <Route path="headings" element={<Headings />} />
+        <Route path="*" element={<Dashboard />} />
+      </Route>
+    </Routes>
+  );
+}

@@ -1,0 +1,36 @@
+/* dropdowns in the home page header (the other pages use the ev-dropdown styles) */
+.nav-links .sm-dd { position: relative; display: flex; align-items: center; }
+
+.nav-links .sm-dd-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 60;
+  display: none;
+  min-width: 210px;
+  padding: 8px;
+  border: 1px solid var(--site-secondary, #c9aa65);
+  border-radius: 10px;
+  background: var(--site-primary-dark, #073e40);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.nav-links .sm-dd:hover .sm-dd-menu,
+.nav-links .sm-dd:focus-within .sm-dd-menu { display: grid; gap: 2px; }
+
+.nav-links .sm-dd-menu a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.nav-links .sm-dd-menu a:hover,
+.nav-links .sm-dd-menu a.active { background: rgba(255, 255, 255, 0.1); color: var(--site-secondary-light, #f2d27d); }
+
+@media (max-width: 700px) {
+  .nav-links .sm-dd { display: block; }
+  .nav-links .sm-dd-menu { position: static; display: grid; min-width: 0; padding: 0 0 0 14px; border: 0; background: transparent; box-shadow: none; }
+}

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { DANCE_FORMS } from "./danceFormsData";
 import { useAuth } from "./AuthContext";
 import { SiteLogo } from "./SiteTheme";
+import { MenuLinks } from "./SiteMenu";
 import {
   Search,
   Bell,
@@ -32,25 +33,7 @@ export function PageHeader({ active }) {
         </Link>
 
         <div className="ev-nav-links">
-          <Link className={cls("home")} to="/" onClick={close}>Home</Link>
-          <div className="ev-dropdown">
-            <Link className={cls("dance")} to="/dance-forms" onClick={close}>
-              Dance Forms <ChevronDown size={14} />
-            </Link>
-            <div className="ev-dropdown-menu">
-              {DANCE_FORMS.map((d) => (
-                <Link key={d.slug} to={`/dance-forms/${d.slug}`} onClick={close}>
-                  {d.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <Link className={cls("events")} to="/events" onClick={close}>Events</Link>
-          <Link className={cls("artists")} to="/artists" onClick={close}>Artists</Link>
-          <Link className={cls("academies")} to="/academies" onClick={close}>Academies</Link>
-          <Link className={cls("marketplace")} to="/marketplace" onClick={close}>Marketplace</Link>
-          {user?.role === "VENDOR" && <Link className={cls("dashboard")} to="/dashboard" onClick={close}>My dashboard</Link>}
-          <a href="/#learn" onClick={close}>Knowledge Centre <ChevronDown size={14} /></a>
+          <MenuLinks variant="page" onNavigate={close} />
         </div>
 
         <div className="ev-nav-actions">

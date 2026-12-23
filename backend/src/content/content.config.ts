@@ -16,7 +16,7 @@ export interface FieldRule {
 }
 
 export interface ResourceConfig {
-  model: 'banner' | 'homeItem' | 'event' | 'eventBooking' | 'eventSubmission' | 'eventCategory' | 'marketCategory' | 'marketProduct' | 'marketVendor' | 'artist' | 'artistRequest';
+  model: 'banner' | 'homeItem' | 'event' | 'eventBooking' | 'eventSubmission' | 'eventCategory' | 'marketCategory' | 'marketProduct' | 'marketVendor' | 'artist' | 'artistRequest' | 'menuItem';
   orderBy: Record<string, 'asc' | 'desc'>[];
   fields: Record<string, FieldRule>;
   /** related rows to include in the admin list */
@@ -164,6 +164,19 @@ export const RESOURCES: Record<string, ResourceConfig> = {
     orderBy: [{ createdAt: 'desc' }],
     noCreate: true,
     fields: { status: { type: 'enum', required: true, values: ['NEW', 'APPROVED', 'REJECTED'] } },
+  },
+  menuItems: {
+    model: 'menuItem',
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    fields: {
+      label: { type: 'string', required: true, max: 60 },
+      url: { type: 'url', required: true, max: 300 },
+      parentId: { type: 'int', nullable: true, maxValue: 1000000 },
+      showFor: { type: 'enum', required: true, values: ['all', 'guest', 'member', 'vendor', 'admin'] },
+      newTab: { type: 'bool' },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
   },
 };
 

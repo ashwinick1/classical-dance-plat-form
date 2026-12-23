@@ -16,9 +16,11 @@ import { UploadsController } from './uploads.controller';
 import { AdminArtistsController, ArtistsController } from './artists.controller';
 import { ArtistsService } from './artists.service';
 
+import { MenuController } from './menu.controller';
+
 @Module({
   imports: [PrismaModule, AuthModule], // AuthModule gives us JwtAuthGuard / JwtService
-  controllers: [ArtistsController, AdminArtistsController, UploadsController, VendorController, ContentController, AdminController],
+  controllers: [MenuController, ArtistsController, AdminArtistsController, UploadsController, VendorController, ContentController, AdminController],
   providers: [ArtistsService, VendorService, ContentService, EventsService, PaymentsService, AdminGuard],
 })
 export class ContentModule {}
