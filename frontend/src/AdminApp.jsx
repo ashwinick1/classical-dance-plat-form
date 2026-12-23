@@ -116,6 +116,20 @@ const EVENT_CATEGORY_CONFIG = {
   ],
 };
 
+const VIDEO_CONFIG = {
+  path: "videos", label: "Videos", resource: "videos", single: "video",
+  help: "The Video gallery page (/videos). Paste a YouTube or Vimeo link, or a direct link to a video file (.mp4). Upload long videos to YouTube first, then paste the link here.",
+  imageField: "thumbnailUrl", titleField: "title", subFn: (r) => [r.category, r.videoUrl].filter(Boolean).join(" · "),
+  fields: [
+    { name: "title", label: "Title", type: "text", required: true },
+    { name: "videoUrl", label: "Video link", type: "text", required: true, hint: "YouTube or Vimeo link, or a link ending in .mp4" },
+    { name: "description", label: "Short text", type: "textarea" },
+    { name: "category", label: "Category (optional)", type: "text", hint: "e.g. Bharatanatyam. Videos with the same category get a filter button" },
+    { name: "thumbnailUrl", label: "Cover picture (optional)", type: "image", hint: "YouTube videos use their own cover if you leave this empty" },
+    ORDER, ACTIVE,
+  ],
+};
+
 const ARTIST_CATEGORIES = ["Dancer", "Guru & Teacher", "Choreographer", "Musician & Vocalist", "Nattuvangam Artist", "Accompanist", "Judge & Evaluator", "Emerging Artist"];
 const ARTIST_DANCES = ["All Dance Forms", "Bharatanatyam", "Kathak", "Kuchipudi", "Odissi", "Kathakali", "Mohiniyattam", "Manipuri", "Sattriya"];
 
@@ -278,6 +292,7 @@ function Layout() {
           {SECTIONS.map((s) => (
             <NavLink key={s.path} to={`/admin/${s.path}`}>{s.label}</NavLink>
           ))}
+          <NavLink to="/admin/videos" end>Videos (gallery)</NavLink>
           <NavLink to="/admin/headings">Section headings</NavLink>
           <span className="ad-group">Events</span>
           <NavLink to="/admin/events" end>Events management</NavLink>
@@ -1697,7 +1712,7 @@ export default function AdminApp() {
         {SECTIONS.map((s) => (
           <Route key={s.path} path={s.path} element={<Manager key={s.path} cfg={s} />} />
         ))}
-        {[...SECTIONS, ...MARKET_CONFIGS, EVENT_CATEGORY_CONFIG, ARTIST_CONFIG].flatMap((c) => [
+        {[...SECTIONS, ...MARKET_CONFIGS, EVENT_CATEGORY_CONFIG, ARTIST_CONFIG, VIDEO_CONFIG].flatMap((c) => [
           <Route key={`${c.path}-new`} path={`${c.path}/new`} element={<ItemPage key={`${c.path}-new`} cfg={c} />} />,
           <Route key={`${c.path}-edit`} path={`${c.path}/:id`} element={<ItemPage key={`${c.path}-edit`} cfg={c} />} />,
         ])}
@@ -1706,6 +1721,7 @@ export default function AdminApp() {
         <Route path="events/:id" element={<EventEditor />} />
         <Route path="artists" element={<Manager key="artists" cfg={ARTIST_CONFIG} />} />
         <Route path="artist-requests" element={<ArtistRequests />} />
+        <Route path="videos" element={<Manager key="videos" cfg={VIDEO_CONFIG} />} />
         <Route path="event-categories" element={<Manager key="event-categories" cfg={EVENT_CATEGORY_CONFIG} />} />
         <Route path="event-bookings" element={<Requests key="bookings" kind="bookings" />} />
         <Route path="event-requests" element={<Requests key="requests" kind="submissions" />} />
