@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { dateLabel, placeLabel, startOfToday } from './event-utils';
-import { FieldRule, RESOURCES, ResourceConfig, SECTIONS, SETTING_KEYS, SITE_KEYS } from './content.config';
+import { FieldRule, RESOURCES, ResourceConfig, SECTIONS, SETTING_KEYS, SITE_CHOICES, SITE_KEYS, SITE_RANGES } from './content.config';
 
 type Row = Record<string, unknown>;
 
@@ -222,6 +222,14 @@ export class ContentService {
         }
         if (SITE_KEYS[key] === 'url' && (v.length > 500 || !this.isSafeUrl(v))) {
           throw new BadRequestException(`${key} must start with / or http(s)://`);
+        }
+        if (SITE_KEYS[key] === 'number') {
+          const [min, max] = SITE_RANGES[key];
+          const n = Number(v);
+          if (!/^\d{1,4}$/.test(v) || n < min || n > max) throw new BadRequestException(`${key} must be a whole number from ${min} to ${max}`);
+        }
+        if (SITE_KEYS[key] === 'choice' && !SITE_CHOICES[key].includes(v)) {
+          throw new BadRequestException(`${key} must be one of: ${SITE_CHOICES[key].join(', ')}`);
         }
         saves.push(this.prisma.siteSetting.upsert({ where: { key }, update: { value: v }, create: { key, value: v } }));
         continue;

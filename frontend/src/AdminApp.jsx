@@ -2,7 +2,7 @@ import React from "react";
 import { Link, NavLink, Outlet, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "./api";
 import { useAuth } from "./AuthContext";
-import { THEME_COLORS, THEME_KEYS, HEX, contrastRatio, useSiteTheme } from "./SiteTheme";
+import { THEME_COLORS, THEME_KEYS, THEME_NUMBERS, THEME_CHOICES, THEME_PRESETS, PRESET_KEYS, ensureFonts, HEX, contrastRatio, useSiteTheme } from "./SiteTheme";
 import "./AdminApp.css";
 import "./AdminTheme.css";
 
@@ -973,6 +973,52 @@ function ColorField({ spec, value, onChange }) {
   );
 }
 
+function NumberField({ spec, value, onChange }) {
+  const has = value !== "" && value !== undefined && value !== null;
+  const current = has ? Number(value) : spec.def;
+  return (
+    <div className="at-row">
+      <div className="at-info">
+        <strong>{spec.label}</strong>
+        <small>{spec.help || `${spec.min} to ${spec.max} px`}</small>
+      </div>
+      <input className="at-range" type="range" min={spec.min} max={spec.max} value={Math.min(spec.max, Math.max(spec.min, current))} onChange={(e) => onChange(e.target.value)} aria-label={spec.label} />
+      <input className="at-num" type="number" min={spec.min} max={spec.max} value={has ? value : ""} placeholder={String(spec.def)} onChange={(e) => onChange(e.target.value)} aria-label={`${spec.label} in pixels`} />
+      <span className="at-unit">px</span>
+      <button type="button" className="ad-btn small" disabled={!has} onClick={() => onChange("")}>{has ? "Reset" : "Default"}</button>
+    </div>
+  );
+}
+
+function ChoiceField({ spec, value, onChange }) {
+  return (
+    <div className="at-row">
+      <div className="at-info">
+        <strong>{spec.label}</strong>
+        <small>{spec.help}</small>
+      </div>
+      <select className="at-select" value={value || ""} onChange={(e) => onChange(e.target.value)} aria-label={spec.label}>
+        <option value="">Default (as designed)</option>
+        {spec.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+    </div>
+  );
+}
+
+function ThemePresets({ onPick }) {
+  return (
+    <div className="at-presets">
+      {THEME_PRESETS.map((t) => (
+        <button type="button" key={t.name} className="at-preset" onClick={() => onPick(t)}>
+          <span className="at-preset-swatch">{t.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>
+          <strong>{t.name}</strong>
+          <small>{t.note}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function WebsiteSettings() {
   const call = useCall();
   const { update } = useSiteTheme();
@@ -987,6 +1033,11 @@ function WebsiteSettings() {
       .catch((e) => setError(e.message));
   }, [call]);
 
+  React.useEffect(() => {
+    if (values) ensureFonts(values);
+    return () => { try { ensureFonts(JSON.parse(localStorage.getItem("cdp_theme") || "{}")); } catch { /* ignore */ } };
+  }, [values]);
+
   if (!values) {
     return (
       <>
@@ -999,6 +1050,12 @@ function WebsiteSettings() {
   const set = (key) => (v) => { setValues((p) => ({ ...p, [key]: v })); setSaved(false); };
   const c = Object.fromEntries(THEME_COLORS.map((x) => [x.key, values[x.key] || x.def]));
   const logo = values.site_logo_url || "";
+  const RADIUS = { sharp: 0, small: 6, medium: 14, large: 24 };
+  const SHADOW = { none: "none", soft: "0 6px 18px rgba(0,0,0,.08)", strong: "0 12px 32px rgba(0,0,0,.22)" };
+  const radius = RADIUS[values.corner_style] ?? 8;
+  const shadow = SHADOW[values.card_shadow] || "none";
+  const logoPx = Math.round(Math.min(160, Math.max(24, Number(values.logo_height) || 58)) * 0.55);
+  const heroPx = Math.round((Number(values.hero_height) || 430) * 0.22);
 
   // readability checks, shown as gentle warnings
   const warnings = [];
@@ -1012,6 +1069,8 @@ function WebsiteSettings() {
     setError(""); setSaved(false);
     const bad = THEME_COLORS.find((x) => values[x.key] && !HEX.test(values[x.key]));
     if (bad) { setError(`${bad.label} must be a code like #064b4b.`); return; }
+    const badNum = THEME_NUMBERS.find((n) => values[n.key] && !(/^\d{1,4}$/.test(String(values[n.key])) && Number(values[n.key]) >= n.min && Number(values[n.key]) <= n.max));
+    if (badNum) { setError(`${badNum.label} must be a whole number from ${badNum.min} to ${badNum.max}.`); return; }
     setBusy(true);
     try {
       const body = Object.fromEntries(THEME_KEYS.map((k) => [k, values[k] || ""]));
@@ -1030,6 +1089,10 @@ function WebsiteSettings() {
 
       <form onSubmit={save}>
         <div className="ad-panel at-panel">
+          <h2>Theme presets</h2>
+          <p className="ad-sub">Pick a ready-made look. It sets colours, fonts, corners and shadow. Your logo and sizes stay. You can still change anything below, and nothing changes on the website until you save.</p>
+          <ThemePresets onPick={(t) => { setValues((p) => ({ ...Object.fromEntries(Object.entries(p).filter(([k]) => !PRESET_KEYS.includes(k))), ...t.values })); setSaved(false); }} />
+
           <h2>Logo &amp; favicon</h2>
           <div className="ad-field">
             <span className="ad-label">Website logo</span>
@@ -1042,29 +1105,53 @@ function WebsiteSettings() {
             <small>Small square picture, for example 64 x 64 px.</small>
           </div>
 
+          <h2>Logo size</h2>
+          <p className="ad-sub">Make a small logo bigger or a large one smaller. Empty means the built-in size.</p>
+          {THEME_NUMBERS.filter((n) => n.key.includes("logo")).map((spec) => (
+            <NumberField key={spec.key} spec={spec} value={values[spec.key] || ""} onChange={set(spec.key)} />
+          ))}
+
+          <h2>Home banner</h2>
+          <p className="ad-sub">Size and fit of the big picture at the top of the home page. The picture itself is set in Home banner.</p>
+          {THEME_NUMBERS.filter((n) => n.key.startsWith("hero")).map((spec) => (
+            <NumberField key={spec.key} spec={spec} value={values[spec.key] || ""} onChange={set(spec.key)} />
+          ))}
+          {THEME_CHOICES.filter((c) => c.key.startsWith("hero")).map((spec) => (
+            <ChoiceField key={spec.key} spec={spec} value={values[spec.key] || ""} onChange={set(spec.key)} />
+          ))}
+
           <h2>Brand colours</h2>
           <p className="ad-sub">Darker and lighter shades of the primary colour are created automatically.</p>
           {THEME_COLORS.map((spec) => (
             <ColorField key={spec.key} spec={spec} value={values[spec.key] || ""} onChange={set(spec.key)} />
           ))}
 
+          <h2>Fonts and shape</h2>
+          <p className="ad-sub">Fonts load from Google Fonts. These settings do not change this admin panel.</p>
+          {THEME_CHOICES.filter((c) => !c.key.startsWith("hero")).map((spec) => (
+            <ChoiceField key={spec.key} spec={spec} value={values[spec.key] || ""} onChange={set(spec.key)} />
+          ))}
+
           {warnings.map((w) => <div className="ad-alert" key={w}>{w}</div>)}
 
           <h2>Preview</h2>
-          <div className="at-preview" style={{ background: c.color_background, color: c.color_text, borderColor: c.color_line }}>
+          <div className="at-preview" style={{ background: c.color_background, color: c.color_text, borderColor: c.color_line, fontFamily: values.font_body ? `'${values.font_body}', sans-serif` : undefined, borderRadius: radius }}>
             <div className="at-bar" style={{ background: c.color_primary }}>
-              {logo ? <img src={logo} alt="" /> : <span className="at-logo" style={{ borderColor: c.color_secondary_light, color: c.color_secondary_light }}>LOGO</span>}
+              {logo ? <img src={logo} alt="" style={{ height: logoPx, maxHeight: "none", maxWidth: 200 }} /> : <span className="at-logo" style={{ borderColor: c.color_secondary_light, color: c.color_secondary_light }}>LOGO</span>}
               <span>Home</span><span>Events</span><span>Marketplace</span>
             </div>
+            <div className="at-hero" style={{ height: heroPx, background: c.color_primary }}>
+              <span>Home banner, {Number(values.hero_height) || "automatic"}{values.hero_height ? " px" : ""}</span>
+            </div>
             <div className="at-body">
-              <h3 style={{ color: c.color_primary }}>Celebrating India's classical dance heritage</h3>
-              <div className="at-card" style={{ background: c.color_card, borderColor: c.color_line }}>
+              <h3 style={{ color: c.color_primary, fontFamily: values.font_heading ? `'${values.font_heading}', serif` : undefined }}>Celebrating India's classical dance heritage</h3>
+              <div className="at-card" style={{ background: c.color_card, borderColor: c.color_line, borderRadius: radius, boxShadow: shadow }}>
                 <strong>Classical Dance Festival 2027</strong>
                 <p>Kalakshetra Auditorium, Chennai</p>
               </div>
               <div className="at-buttons">
-                <button type="button" style={{ background: c.color_primary, color: "#fff" }}>Primary button</button>
-                <button type="button" style={{ background: `linear-gradient(${c.color_secondary_light}, ${c.color_secondary})`, color: c.color_primary }}>Gold button</button>
+                <button type="button" style={{ background: c.color_primary, color: "#fff", borderRadius: radius }}>Primary button</button>
+                <button type="button" style={{ background: `linear-gradient(${c.color_secondary_light}, ${c.color_secondary})`, color: c.color_primary, borderRadius: radius }}>Gold button</button>
               </div>
             </div>
           </div>

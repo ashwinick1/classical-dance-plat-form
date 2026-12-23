@@ -183,7 +183,7 @@ export const SETTING_KEYS: Record<string, string> = {
  * Site-wide look: colours, logo and favicon. An empty value means "use the built-in default".
  * 'color' must be a #rrggbb value; 'url' must be a site path (/uploads/x.png) or an http(s) address.
  */
-export const SITE_KEYS: Record<string, 'color' | 'url'> = {
+export const SITE_KEYS: Record<string, 'color' | 'url' | 'number' | 'choice'> = {
   site_logo_url: 'url',
   site_favicon_url: 'url',
   color_primary: 'color',
@@ -193,4 +193,34 @@ export const SITE_KEYS: Record<string, 'color' | 'url'> = {
   color_card: 'color',
   color_text: 'color',
   color_line: 'color',
+  logo_height: 'number',
+  logo_max_width: 'number',
+  footer_logo_height: 'number',
+  hero_height: 'number',
+  hero_height_mobile: 'number',
+  hero_fit: 'choice',
+  hero_position: 'choice',
+  font_heading: 'choice',
+  font_body: 'choice',
+  corner_style: 'choice',
+  card_shadow: 'choice',
+};
+
+/** Allowed range (min, max) in pixels for the 'number' settings. */
+export const SITE_RANGES: Record<string, [number, number]> = {
+  logo_height: [24, 160],
+  logo_max_width: [60, 400],
+  footer_logo_height: [30, 220],
+  hero_height: [180, 900],
+  hero_height_mobile: [140, 600],
+};
+
+/** Allowed values for the 'choice' settings. */
+export const SITE_CHOICES: Record<string, string[]> = {
+  hero_fit: ['fill', 'cover', 'contain'],
+  hero_position: ['center', 'top', 'bottom'],
+  font_heading: ['Playfair Display', 'Cormorant Garamond', 'Lora', 'Merriweather', 'Cinzel', 'Poppins', 'Nunito', 'Lato'],
+  font_body: ['Inter', 'Poppins', 'Nunito', 'Lato', 'Open Sans', 'Merriweather'],
+  corner_style: ['sharp', 'small', 'medium', 'large'],
+  card_shadow: ['none', 'soft', 'strong'],
 };

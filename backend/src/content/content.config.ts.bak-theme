@@ -1,0 +1,196 @@
+/*
+  Which things the admin can manage, and exactly which fields each one accepts.
+  Anything not listed here is ignored, so the admin screen can never write to other columns.
+*/
+export type FieldType = 'string' | 'int' | 'float' | 'bool' | 'date' | 'url' | 'enum';
+
+export interface FieldRule {
+  type: FieldType;
+  required?: boolean;
+  max?: number;
+  values?: string[];
+  /** int/float: largest allowed value (default 100000) */
+  maxValue?: number;
+  /** int: empty means 'none' (used for the category of a product) */
+  nullable?: boolean;
+}
+
+export interface ResourceConfig {
+  model: 'banner' | 'homeItem' | 'event' | 'eventBooking' | 'eventSubmission' | 'eventCategory' | 'marketCategory' | 'marketProduct' | 'marketVendor' | 'artist' | 'artistRequest';
+  orderBy: Record<string, 'asc' | 'desc'>[];
+  fields: Record<string, FieldRule>;
+  /** related rows to include in the admin list */
+  include?: Record<string, unknown>;
+  /** admin can only change the listed fields (these rows are created by visitors) */
+  noCreate?: boolean;
+}
+
+export const SECTIONS = ['QUICK_LINK', 'DANCE_FORM', 'COMMUNITY', 'LEARN'];
+
+export const RESOURCES: Record<string, ResourceConfig> = {
+  banners: {
+    model: 'banner',
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    fields: {
+      title: { type: 'string', max: 200 },
+      imageUrl: { type: 'url', required: true, max: 500 },
+      altText: { type: 'string', max: 200 },
+      linkUrl: { type: 'url', max: 500 },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
+  },
+  items: {
+    model: 'homeItem',
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    fields: {
+      section: { type: 'enum', required: true, values: SECTIONS },
+      title: { type: 'string', required: true, max: 200 },
+      description: { type: 'string', max: 500 },
+      icon: { type: 'string', max: 40 },
+      imageUrl: { type: 'url', max: 500 },
+      linkUrl: { type: 'url', max: 500 },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
+  },
+  events: {
+    model: 'event',
+    orderBy: [{ sortOrder: 'asc' }, { startDate: 'asc' }, { id: 'asc' }],
+    fields: {
+      category: { type: 'string', required: true, max: 60 }, // must be one of the Event categories
+      title: { type: 'string', required: true, max: 200 },
+      startDate: { type: 'date', required: true },
+      endDate: { type: 'date' },
+      venue: { type: 'string', required: true, max: 200 },
+      city: { type: 'string', required: true, max: 100 },
+      danceForm: { type: 'string', max: 60 },
+      isFree: { type: 'bool' },
+      price: { type: 'int', nullable: true, maxValue: 10000000 },
+      description: { type: 'string', max: 2000 },
+      organizer: { type: 'string', max: 200 },
+      imageUrl: { type: 'url', max: 500 },
+      linkUrl: { type: 'url', max: 500 },
+      bookingMode: { type: 'enum', values: ['TICKETS', 'REGISTER'], nullable: true },
+      showOnHome: { type: 'bool' },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
+  },
+  eventCategories: {
+    model: 'eventCategory',
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    fields: {
+      name: { type: 'string', required: true, max: 60 },
+      label: { type: 'string', max: 60 }, // tab text; empty = same as the name
+      icon: { type: 'string', max: 40 },
+      defaultBooking: { type: 'enum', required: true, values: ['TICKETS', 'REGISTER'] },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
+  },
+  eventBookings: {
+    model: 'eventBooking',
+    orderBy: [{ createdAt: 'desc' }],
+    include: { event: { select: { title: true, dateLabel: true } } },
+    noCreate: true,
+    fields: { status: { type: 'enum', required: true, values: ['NEW', 'CONFIRMED', 'CANCELLED'] } },
+  },
+  eventSubmissions: {
+    model: 'eventSubmission',
+    orderBy: [{ createdAt: 'desc' }],
+    noCreate: true,
+    fields: { status: { type: 'enum', required: true, values: ['NEW', 'APPROVED', 'REJECTED'] } },
+  },
+  marketCategories: {
+    model: 'marketCategory',
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    fields: {
+      title: { type: 'string', required: true, max: 200 },
+      text: { type: 'string', max: 300 },
+      imageUrl: { type: 'url', max: 500 },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
+  },
+  marketProducts: {
+    model: 'marketProduct',
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    fields: {
+      name: { type: 'string', required: true, max: 200 },
+      tag: { type: 'string', max: 60 },
+      categoryId: { type: 'int', nullable: true },
+      price: { type: 'int', nullable: true, maxValue: 10000000 },
+      imageUrl: { type: 'url', max: 500 },
+      description: { type: 'string', max: 500 },
+      showOnHome: { type: 'bool' },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
+  },
+  marketVendors: {
+    model: 'marketVendor',
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    fields: {
+      name: { type: 'string', required: true, max: 200 },
+      type: { type: 'string', required: true, max: 200 },
+      rating: { type: 'float', maxValue: 5 },
+      reviews: { type: 'int', maxValue: 10000000 },
+      icon: { type: 'string', max: 40 },
+      showOnHome: { type: 'bool' },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
+  },
+  artists: {
+    model: 'artist',
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    fields: {
+      name: { type: 'string', required: true, max: 200 },
+      role: { type: 'string', required: true, max: 200 },
+      category: { type: 'enum', required: true, values: ['Dancer', 'Guru & Teacher', 'Choreographer', 'Musician & Vocalist', 'Nattuvangam Artist', 'Accompanist', 'Judge & Evaluator', 'Emerging Artist'] },
+      dance: { type: 'enum', required: true, values: ['All Dance Forms', 'Bharatanatyam', 'Kathak', 'Kuchipudi', 'Odissi', 'Kathakali', 'Mohiniyattam', 'Manipuri', 'Sattriya'] },
+      place: { type: 'string', max: 200 },
+      region: { type: 'string', max: 100 },
+      years: { type: 'int', maxValue: 80 },
+      imageUrl: { type: 'url', max: 500 },
+      isFeatured: { type: 'bool' },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
+  },
+  artistRequests: {
+    model: 'artistRequest',
+    orderBy: [{ createdAt: 'desc' }],
+    noCreate: true,
+    fields: { status: { type: 'enum', required: true, values: ['NEW', 'APPROVED', 'REJECTED'] } },
+  },
+};
+
+/** Section headings and other texts the admin can edit (key -> label shown in the admin). */
+export const SETTING_KEYS: Record<string, string> = {
+  dance_title: 'Dance forms – heading',
+  dance_subtitle: 'Dance forms – sub-heading',
+  events_title: 'Upcoming events – heading',
+  events_subtitle: 'Upcoming events – sub-heading',
+  community_title: 'Community – heading',
+  learn_title: 'Learn & Explore – heading',
+  market_title: 'Home Marketplace banner – heading',
+  market_text: 'Home Marketplace banner – text',
+};
+
+/**
+ * Site-wide look: colours, logo and favicon. An empty value means "use the built-in default".
+ * 'color' must be a #rrggbb value; 'url' must be a site path (/uploads/x.png) or an http(s) address.
+ */
+export const SITE_KEYS: Record<string, 'color' | 'url'> = {
+  site_logo_url: 'url',
+  site_favicon_url: 'url',
+  color_primary: 'color',
+  color_secondary: 'color',
+  color_secondary_light: 'color',
+  color_background: 'color',
+  color_card: 'color',
+  color_text: 'color',
+  color_line: 'color',
+};
