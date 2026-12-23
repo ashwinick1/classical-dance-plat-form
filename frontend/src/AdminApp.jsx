@@ -262,6 +262,7 @@ function Layout() {
           <NavLink to="/admin/event-bookings">Bookings</NavLink>
           <NavLink to="/admin/event-requests">Event requests</NavLink>
           <span className="ad-group">Marketplace</span>
+          <NavLink to="/admin/vendor-accounts">Vendor accounts</NavLink>
           {MARKET_CONFIGS.map((m) => (
             <NavLink key={m.path} to={`/admin/${m.path}`}>{m.label.replace("Marketplace ", "").replace(/^./, (c) => c.toUpperCase())}</NavLink>
           ))}
@@ -280,6 +281,73 @@ function Layout() {
         <main className="ad-content"><Outlet /></main>
       </div>
     </div>
+  );
+}
+
+/* ---------------- vendor accounts ---------------- */
+
+function VendorAccounts() {
+  const call = useCall();
+  const [rows, setRows] = React.useState(null);
+  const [error, setError] = React.useState("");
+  const [info, setInfo] = React.useState("");
+
+  const load = React.useCallback(() => {
+    setError("");
+    return call("/admin/vendor-accounts").then((d) => setRows(d.items)).catch((e) => setError(e.message));
+  }, [call]);
+  React.useEffect(() => { load(); }, [load]);
+
+  const setApproved = async (row, approved) => {
+    setInfo("");
+    try {
+      await call(`/admin/vendor-accounts/${row.id}`, { method: "PUT", body: { approved } });
+      setInfo(approved ? `${row.name} is approved. Their shop and products are now on the Marketplace.` : `${row.name} is switched off. Their shop and products are hidden.`);
+      await load();
+    } catch (e) { setError(e.message); }
+  };
+
+  return (
+    <>
+      <h1 className="ad-h1">Vendor accounts</h1>
+      <p className="ad-sub">People who registered to sell on the Marketplace. Approving an account shows their shop and all their products on the website. New products from an approved vendor go live at once.</p>
+      {error && <div className="ad-alert">{error}</div>}
+      {info && <div className="ad-ok">{info}</div>}
+      {rows === null && !error && <p className="ad-sub">Loading...</p>}
+      {rows && rows.length === 0 && <div className="ad-empty">No vendors have registered yet.</div>}
+      {rows && rows.length > 0 && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr><th>Registered</th><th>Vendor</th><th>Shop</th><th>Products</th><th>Status</th><th /></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{fmtDateTime(r.createdAt)}</td>
+                  <td>
+                    <strong>{r.name}</strong>
+                    {r.orgName && <div className="ad-subtext">{r.orgName}</div>}
+                    <div className="ad-subtext">{r.email}</div>
+                    {r.phone && <div className="ad-subtext">{r.phone}</div>}
+                  </td>
+                  <td>{r.shopName || <span className="ad-subtext">Not set up yet</span>}</td>
+                  <td>{r.products}</td>
+                  <td><strong>{r.isApproved ? "Approved" : "Waiting for approval"}</strong></td>
+                  <td className="ad-row-actions">
+                    {r.isApproved ? (
+                      <button type="button" className="ad-btn small danger" onClick={() => window.confirm(`Switch off ${r.name}? Their shop and products will be hidden.`) && setApproved(r, false)}>Switch off</button>
+                    ) : (
+                      <button type="button" className="ad-btn small" onClick={() => setApproved(r, true)}>Approve</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -1227,6 +1295,7 @@ export default function AdminApp() {
         {MARKET_CONFIGS.map((m) => (
           <Route key={m.path} path={m.path} element={<Manager key={m.path} cfg={m} />} />
         ))}
+        <Route path="vendor-accounts" element={<VendorAccounts />} />
         <Route path="headings" element={<Headings />} />
         <Route path="*" element={<Dashboard />} />
       </Route>

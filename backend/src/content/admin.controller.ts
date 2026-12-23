@@ -18,6 +18,7 @@ import { AdminGuard } from './admin.guard';
 import { ContentService } from './content.service';
 import { EventsService } from './events.service';
 import { MAX_IMAGE_BYTES, saveImage } from './upload.util';
+import { VendorService } from './vendor.service';
 
 /** Everything here needs a logged-in ADMIN. */
 @Controller('admin')
@@ -26,6 +27,7 @@ export class AdminController {
   constructor(
     private readonly content: ContentService,
     private readonly events: EventsService,
+    private readonly vendors: VendorService,
   ) {}
 
   @Get('settings')
@@ -48,6 +50,17 @@ export class AdminController {
   @Post('event-submissions/:id/approve')
   approve(@Param('id', ParseIntPipe) id: number) {
     return this.events.approve(id);
+  }
+
+  /** Vendor accounts: list them, approve or switch off (shows or hides their shop and products). */
+  @Get('vendor-accounts')
+  vendorAccounts() {
+    return this.vendors.listAccounts();
+  }
+
+  @Put('vendor-accounts/:id')
+  setVendorApproved(@Param('id', ParseIntPipe) id: number, @Body() body: Record<string, unknown>) {
+    return this.vendors.setApproved(id, body?.approved === true);
   }
 
   @Get('content/:resource')
