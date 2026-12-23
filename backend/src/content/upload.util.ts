@@ -30,7 +30,7 @@ export async function saveImage(file: { buffer?: Buffer } | undefined): Promise<
   if (!ext) throw new BadRequestException('Only PNG, JPG, GIF or WEBP images are allowed');
   if (file.buffer.length > MAX_IMAGE_BYTES) throw new BadRequestException('The picture is larger than 3 MB');
   const name = `${Date.now()}-${randomBytes(6).toString('hex')}.${ext}`;
-  await prisma().uploadedImage.create({ data: { name, mime: MIME[ext], data: file.buffer } });
+  await prisma().uploadedImage.create({ data: { name, mime: MIME[ext], data: new Uint8Array(file.buffer) } });
   return `/uploads/${name}`;
 }
 
