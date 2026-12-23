@@ -18,6 +18,7 @@ import AdminApp from "./AdminApp";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { api } from "./api";
 import { SiteThemeProvider, SiteLogo } from "./SiteTheme";
+import { LearnCard } from "./LearnVideo";
 import { MenuLinks } from "./SiteMenu";
 import { HOME_DEFAULTS, HOME_TEXT } from "./homeDefaults";
 import MarketplacePage from "./MarketplacePage";
@@ -303,14 +304,7 @@ function LearnExplore({ items, content }) {
 
       <div className="learn-grid">
         {items.map((item) => (
-          <Wrap className="learn-card" key={item.id} to={item.linkUrl}>
-            {item.imageUrl && <img src={item.imageUrl} alt={item.title} loading="lazy" />}
-
-            <div className="learn-card-content">
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-            </div>
-          </Wrap>
+          <LearnCard key={item.id} item={item} Wrap={Wrap} />
         ))}
       </div>
     </section>
