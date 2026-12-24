@@ -46,23 +46,32 @@ function Heading({ title, to, linkText = "View all" }) {
   );
 }
 
-function Banner({ title, text, categories, shopText, sellText }) {
+/* A button link that only accepts a page on this site (/...) or an https:// address. */
+function BtnLink({ to, fallback, className, children }) {
+  const url = typeof to === "string" && to.trim() ? to.trim() : fallback;
+  if (url.startsWith("/") && !url.startsWith("//")) return <Link to={url} className={className}>{children}</Link>;
+  if (/^https:\/\/\S+$/i.test(url)) return <a href={url} className={className} target="_blank" rel="noopener noreferrer">{children}</a>;
+  return <Link to={fallback} className={className}>{children}</Link>;
+}
+
+function Banner({ title, text, categories, shopText, sellText, shopUrl, sellUrl, images }) {
   const { user } = useAuth();
   const isVendor = String(user?.role || "").toUpperCase() === "VENDOR";
-  const pictures = categories.filter((c) => c.imageUrl).slice(0, 3);
+  const custom = (images || []).filter(Boolean).map((u, i) => ({ id: `custom${i}`, imageUrl: u }));
+  const pictures = custom.length ? custom : categories.filter((c) => c.imageUrl).slice(0, 3);
   return (
     <section className="hm-banner">
       <div className="hm-banner-text">
         <h2>{title}</h2>
         <p>{text}</p>
         <div className="hm-banner-actions">
-          <Link to="/marketplace" className="hm-btn gold">
+          <BtnLink to={shopUrl} fallback="/marketplace" className="hm-btn gold">
             {shopText} <ArrowRight size={17} />
-          </Link>
+          </BtnLink>
           {!isVendor && (
-            <Link to="/register?role=vendor" className="hm-btn outline">
+            <BtnLink to={sellUrl} fallback="/register?role=vendor" className="hm-btn outline">
               {sellText}
-            </Link>
+            </BtnLink>
           )}
         </div>
       </div>
@@ -168,6 +177,9 @@ export default function HomeMarketplace({ market, settings }) {
         categories={categories}
         shopText={settings?.market_btn_shop || "Shop the marketplace"}
         sellText={settings?.market_btn_sell || "Sell on the platform"}
+        shopUrl={settings?.market_btn_shop_url}
+        sellUrl={settings?.market_btn_sell_url}
+        images={[settings?.market_img1, settings?.market_img2, settings?.market_img3]}
       />
       <Categories items={categories} title={settings?.market_cats_title || "Shop by category"} linkText={settings?.market_cats_link || "All categories"} />
       <Products items={products} title={settings?.market_products_title || "Featured products"} linkText={settings?.market_products_link || "View all"} />

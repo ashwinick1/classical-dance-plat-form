@@ -966,7 +966,7 @@ const MB_GROUPS = [
     ["market_btn_shop", "Shop button text", "text", "Shop the marketplace"],
     ["market_btn_shop_url", "Shop button link", "link", "/marketplace"],
     ["market_btn_sell", "Sell button text", "text", "Sell on the platform"],
-    ["market_btn_sell_url", "Sell button link", "link", "/register"],
+    ["market_btn_sell_url", "Sell button link", "link", "/register?role=vendor"],
   ]],
   ["Banner pictures", [
     ["market_img1", "Picture 1 (left)", "image", ""],
