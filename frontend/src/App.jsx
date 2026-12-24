@@ -30,6 +30,7 @@ import MarketplacePage from "./MarketplacePage";
 import HomeMarketplace from "./HomeMarketplace";
 import VendorDashboard from "./VendorDashboard";
 import SiteFooter from "./SiteFooter";
+import { useHomeLayout, layoutOrder, CustomSection, HlButton } from "./HomeLayout";
 
 import "./App.css";
 import "./HomeDynamic.css";
@@ -166,6 +167,15 @@ function Hero({ banners }) {
   return (
     <section className="hero-banner" id="home">
       {current.linkUrl ? <Wrap to={current.linkUrl} className="hero-link">{image}</Wrap> : image}
+      {(current.heading || current.text || current.buttonText) && (
+        <div className={`hero-overlay ${current.textAlign || "left"} ${current.textTone || "light"}`}>
+          <div className="hero-overlay-inner">
+            {current.heading && <h2>{current.heading}</h2>}
+            {current.text && <p>{current.text}</p>}
+            <HlButton text={current.buttonText} url={current.buttonUrl} kind="primary" />
+          </div>
+        </div>
+      )}
       {count > 1 && (
         <div className="hero-dots">
           {banners.map((b, i) => (
@@ -322,20 +332,28 @@ function LearnExplore({ items, content }) {
 
 function HomePage() {
   const content = useHomeContent();
+  const layout = useHomeLayout();
   const sec = content?.sections || {};
+  const builtin = content ? {
+    hero: <Hero banners={content.banners || []} />,
+    quick_links: <QuickLinks items={sec.QUICK_LINK || []} />,
+    marketplace: <HomeMarketplace market={content.market} settings={content.settings} />,
+    dance_forms: <DanceForms items={sec.DANCE_FORM || []} content={content} />,
+    events: <UpcomingEvents events={content.events || []} content={content} />,
+    community: <Community items={sec.COMMUNITY || []} content={content} />,
+    learn: <LearnExplore items={sec.LEARN || []} content={content} />,
+  } : {};
 
   return (
     <div className="website">
       <Header />
-      {content && (
+      {content && layout && (
         <>
-          <Hero banners={content.banners || []} />
-          <QuickLinks items={sec.QUICK_LINK || []} />
-          <HomeMarketplace market={content.market} settings={content.settings} />
-          <DanceForms items={sec.DANCE_FORM || []} content={content} />
-          <UpcomingEvents events={content.events || []} content={content} />
-          <Community items={sec.COMMUNITY || []} content={content} />
-          <LearnExplore items={sec.LEARN || []} content={content} />
+          {layoutOrder(layout).map((sc) =>
+            sc.type === "BUILTIN"
+              ? <React.Fragment key={sc.id}>{builtin[sc.builtinKey] || null}</React.Fragment>
+              : <CustomSection key={sc.id} s={sc} />
+          )}
         </>
       )}
       <SiteFooter />

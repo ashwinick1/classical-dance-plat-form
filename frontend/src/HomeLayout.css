@@ -1,0 +1,59 @@
+/* text and buttons on the home banner slides */
+.hero-overlay { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 6%; pointer-events: none; }
+.hero-overlay.center { justify-content: center; text-align: center; }
+.hero-overlay.right { justify-content: flex-end; text-align: right; }
+.hero-overlay-inner { max-width: min(560px, 90%); pointer-events: auto; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.hero-overlay.center .hero-overlay-inner { align-items: center; }
+.hero-overlay.right .hero-overlay-inner { align-items: flex-end; }
+.hero-overlay h2 { margin: 0; font-size: clamp(1.6rem, 4vw, 3rem); line-height: 1.1; }
+.hero-overlay p { margin: 0; font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 1.5; }
+.hero-overlay.light { color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .55); }
+.hero-overlay.dark { color: #12302f; }
+
+.hl-btn { display: inline-block; text-decoration: none; font-weight: 700; padding: 12px 26px; border-radius: 8px; border: 2px solid transparent; font-family: inherit; }
+.hl-btn.primary { background: #c9aa65; color: #064b4b; border-color: #c9aa65; }
+.hl-btn.outline { background: transparent; color: inherit; border-color: currentColor; }
+.hl-btn:focus-visible { outline: 3px solid #f2d27d; outline-offset: 2px; }
+.hl-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.hl-a-center .hl-actions { justify-content: center; }
+.hl-a-right .hl-actions { justify-content: flex-end; }
+
+.hl-banner { position: relative; display: flex; align-items: center; background: #064b4b center / cover no-repeat; padding: 40px 6%; }
+.hl-banner::before { content: ""; position: absolute; inset: 0; }
+.hl-on-dark::before { background: linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .15)); }
+.hl-on-light::before { background: linear-gradient(90deg, rgba(255, 250, 240, .8), rgba(255, 250, 240, .25)); }
+.hl-banner-inner { position: relative; max-width: 620px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.hl-banner.hl-a-center { justify-content: center; text-align: center; }
+.hl-banner.hl-a-center .hl-banner-inner { align-items: center; }
+.hl-banner.hl-a-right { justify-content: flex-end; text-align: right; }
+.hl-banner.hl-a-right .hl-banner-inner { align-items: flex-end; }
+.hl-banner h2 { margin: 0; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.1; }
+.hl-banner p { margin: 0; font-size: 1.15rem; line-height: 1.5; }
+.hl-on-dark { color: #fff; }
+.hl-on-light { color: #12302f; }
+.hl-on-light .hl-btn.primary { background: #064b4b; color: #fff; border-color: #064b4b; }
+
+.hl-sec { padding: 56px 6%; }
+.hl-theme-light { background: #fff; color: #1d2b2b; }
+.hl-theme-cream { background: #f6efdc; color: #1d2b2b; }
+.hl-theme-teal { background: #064b4b; color: #fffaf0; }
+.hl-theme-dark { background: #1d2b2b; color: #fffaf0; }
+.hl-theme-light .hl-btn.primary, .hl-theme-cream .hl-btn.primary { background: #064b4b; color: #fff; border-color: #064b4b; }
+.hl-inner { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.hl-a-center .hl-inner { text-align: center; align-items: center; }
+.hl-a-right .hl-inner { text-align: right; align-items: flex-end; }
+.hl-sec h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.hl-sec p { margin: 0; line-height: 1.7; font-size: 1.05rem; }
+.hl-sec .hl-sub { font-size: 1.2rem; opacity: .9; }
+.hl-video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; margin-top: 8px; }
+.hl-video iframe, .hl-video video { width: 100%; height: 100%; border: 0; display: block; }
+
+.hl-split { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
+.hl-split.right img { order: 2; }
+.hl-split img { width: 100%; border-radius: 12px; display: block; }
+.hl-text { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+@media (max-width: 760px) {
+  .hl-split { grid-template-columns: 1fr; }
+  .hl-split.right img { order: 0; }
+  .hero-overlay { padding: 0 5%; }
+}
