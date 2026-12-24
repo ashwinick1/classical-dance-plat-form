@@ -97,7 +97,7 @@ function Header() {
         {user ? (
           <button type="button" className="nav-login" onClick={() => { closeMenu(); logout(); }}>
             <span className="nav-login-icon"><UserRound size={18} /></span>
-            <span className="nav-login-text">{user.name.split(" ")[0]} · Log out</span>
+            <span className="nav-login-text">{(user?.name || "User").trim().split(/\s+/)[0]} · Log out</span>
           </button>
         ) : (
           <button type="button" className="nav-login" onClick={() => { closeMenu(); navigate("/login"); }}>

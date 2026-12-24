@@ -16,7 +16,7 @@ export interface FieldRule {
 }
 
 export interface ResourceConfig {
-  model: 'banner' | 'homeItem' | 'event' | 'eventBooking' | 'eventSubmission' | 'eventCategory' | 'marketCategory' | 'marketProduct' | 'marketVendor' | 'artist' | 'artistRequest' | 'menuItem' | 'video' | 'article' | 'photo';
+  model: 'banner' | 'homeItem' | 'event' | 'eventBooking' | 'eventSubmission' | 'eventCategory' | 'marketCategory' | 'marketProduct' | 'marketVendor' | 'artist' | 'artistRequest' | 'menuItem' | 'video' | 'article' | 'photo' | 'homeSection';
   orderBy: Record<string, 'asc' | 'desc'>[];
   fields: Record<string, FieldRule>;
   /** related rows to include in the admin list */
@@ -36,6 +36,12 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       imageUrl: { type: 'url', required: true, max: 500 },
       altText: { type: 'string', max: 200 },
       linkUrl: { type: 'url', max: 500 },
+      heading: { type: 'string', nullable: true, max: 200 },
+      text: { type: 'string', nullable: true, max: 400 },
+      buttonText: { type: 'string', nullable: true, max: 60 },
+      buttonUrl: { type: 'url', nullable: true, max: 500 },
+      textAlign: { type: 'enum', required: true, values: ['left', 'center', 'right'] },
+      textTone: { type: 'enum', required: true, values: ['light', 'dark'] },
       sortOrder: { type: 'int' },
       isActive: { type: 'bool' },
     },
@@ -213,6 +219,29 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       imageUrl: { type: 'url', required: true, max: 500 },
       caption: { type: 'string', nullable: true, max: 300 },
       category: { type: 'string', nullable: true, max: 60 },
+      sortOrder: { type: 'int' },
+      isActive: { type: 'bool' },
+    },
+  },
+  homeSections: {
+    model: 'homeSection',
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    fields: {
+      type: { type: 'enum', required: true, values: ['BUILTIN', 'BANNER', 'TEXT', 'IMAGE_TEXT', 'VIDEO'] },
+      builtinKey: { type: 'string', nullable: true, max: 30 },
+      title: { type: 'string', nullable: true, max: 200 },
+      subtitle: { type: 'string', nullable: true, max: 300 },
+      body: { type: 'string', nullable: true, max: 4000 },
+      imageUrl: { type: 'url', nullable: true, max: 500 },
+      videoUrl: { type: 'url', nullable: true, max: 500 },
+      buttonText: { type: 'string', nullable: true, max: 60 },
+      buttonUrl: { type: 'url', nullable: true, max: 500 },
+      button2Text: { type: 'string', nullable: true, max: 60 },
+      button2Url: { type: 'url', nullable: true, max: 500 },
+      align: { type: 'enum', required: true, values: ['left', 'center', 'right'] },
+      theme: { type: 'enum', required: true, values: ['light', 'cream', 'teal', 'dark'] },
+      imageSide: { type: 'enum', required: true, values: ['left', 'right'] },
+      height: { type: 'int', nullable: true, maxValue: 1000 },
       sortOrder: { type: 'int' },
       isActive: { type: 'bool' },
     },

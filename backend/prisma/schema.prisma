@@ -65,6 +65,12 @@ model Banner {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  heading    String?  @db.VarChar(200)
+  text       String?  @db.VarChar(400)
+  buttonText String?  @db.VarChar(60)
+  buttonUrl  String?  @db.VarChar(500)
+  textAlign  String   @default("left") @db.VarChar(10)
+  textTone   String   @default("light") @db.VarChar(10)
 }
 
 // section = QUICK_LINK | DANCE_FORM | COMMUNITY | LEARN
@@ -331,4 +337,27 @@ model Photo {
   submittedEmail String?  @db.VarChar(160)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+model HomeSection {
+  id          Int      @id @default(autoincrement())
+  type        String   @db.VarChar(20)
+  builtinKey  String?  @db.VarChar(30)
+  title       String?  @db.VarChar(200)
+  subtitle    String?  @db.VarChar(300)
+  body        String?  @db.Text
+  imageUrl    String?  @db.VarChar(500)
+  videoUrl    String?  @db.VarChar(500)
+  buttonText  String?  @db.VarChar(60)
+  buttonUrl   String?  @db.VarChar(500)
+  button2Text String?  @db.VarChar(60)
+  button2Url  String?  @db.VarChar(500)
+  align       String   @default("left") @db.VarChar(10)
+  theme       String   @default("light") @db.VarChar(10)
+  imageSide   String   @default("left") @db.VarChar(10)
+  height      Int?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
