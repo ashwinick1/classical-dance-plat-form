@@ -14,7 +14,7 @@ export function parseVideo(url) {
   if (m) return { kind: "embed", src: `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0`, thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` };
   m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
   if (m) return { kind: "embed", src: `https://player.vimeo.com/video/${m[1]}?autoplay=1`, thumb: "" };
-  if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(u)) return { kind: "file", src: u, thumb: "" };
+  if (/\.(mp4|webm|ogg|mov|mp3)(\?.*)?$/i.test(u)) return { kind: "file", src: u, thumb: "" };
   return { kind: "link", src: u, thumb: "" };
 }
 

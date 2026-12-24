@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const VIDEO_LINK =
-  /^https:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)[A-Za-z0-9_-]{11}|youtu\.be\/[A-Za-z0-9_-]{11}|(?:www\.)?vimeo\.com\/(?:video\/)?\d+)/i;
+  /^https:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)[A-Za-z0-9_-]{11}|youtu\.be\/[A-Za-z0-9_-]{11}|(?:www\.)?vimeo\.com\/(?:video\/)?\d+|[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/videos\/\S+\.(?:mp4|m4v|webm|mov|mp3))/i;
 
 /** Public: anyone can suggest a video. It stays hidden until an admin switches it on. */
 @Controller('content')
@@ -24,7 +24,7 @@ export class VideoSubmissionsController {
 
     if (title.length < 2 || title.length > 200) throw new BadRequestException('Enter the video title (2 to 200 characters).');
     if (!VIDEO_LINK.test(videoUrl) || videoUrl.length > 500)
-      throw new BadRequestException('Paste a YouTube or Vimeo link, for example https://www.youtube.com/watch?v=...');
+      throw new BadRequestException('Upload a video file or paste a YouTube or Vimeo link.');
     if (description.length > 600) throw new BadRequestException('Short text can be up to 600 characters.');
     if (category.length > 60) throw new BadRequestException('Category can be up to 60 characters.');
     if (name.length < 2 || name.length > 120) throw new BadRequestException('Enter your name.');

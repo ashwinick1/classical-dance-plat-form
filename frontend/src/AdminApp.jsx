@@ -783,13 +783,13 @@ function VideoField({ value, onChange }) {
   const call = useCall();
   const [pct, setPct] = React.useState(null);
   const [error, setError] = React.useState("");
-  const isFile = /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(value || "");
+  const isFile = /\.(mp4|webm|mov|m4v|mp3)(\?.*)?$/i.test(value || "");
 
   const pick = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (!/\.(mp4|webm|mov|m4v)$/i.test(file.name)) { setError("Choose an MP4, WebM or MOV video."); return; }
+    if (!/\.(mp4|webm|mov|m4v|mp3)$/i.test(file.name)) { setError("Choose an MP4, WebM, MOV or MP3 file."); return; }
     if (file.size > 200 * 1024 * 1024) { setError("This video is larger than 200 MB. Upload it to YouTube and paste the link instead."); return; }
     setError("");
     setPct(0);
@@ -815,7 +815,7 @@ function VideoField({ value, onChange }) {
       <div className="ad-image-side">
         <label className="ad-btn small">
           {pct !== null ? `Uploading ${pct}%...` : isFile ? "Change video" : "Upload video"}
-          <input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" onChange={pick} hidden disabled={pct !== null} />
+          <input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v,.mp3,audio/mpeg" onChange={pick} hidden disabled={pct !== null} />
         </label>
         <input
           type="text"

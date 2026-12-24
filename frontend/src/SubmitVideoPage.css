@@ -12,3 +12,7 @@
 .sv-btn:disabled { opacity: .6; cursor: default; }
 .sv-done h2 { margin: 0; color: #064b4b; }
 .sv-done p { margin: 0; color: #3b4a4a; }
+
+.sv-upload { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.sv-label { font-weight: 600; color: #064b4b; }
+.sv-file { cursor: pointer; }
