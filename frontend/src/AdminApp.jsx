@@ -1,4 +1,5 @@
 import React from "react";
+import { put as blobPut } from "@vercel/blob/client";
 import { Link, NavLink, Outlet, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "./api";
 import { useAuth } from "./AuthContext";
@@ -122,7 +123,7 @@ const VIDEO_CONFIG = {
   imageField: "thumbnailUrl", titleField: "title", subFn: (r) => [r.category, r.videoUrl].filter(Boolean).join(" · "),
   fields: [
     { name: "title", label: "Title", type: "text", required: true },
-    { name: "videoUrl", label: "Video link", type: "text", required: true, hint: "YouTube or Vimeo link, or a link ending in .mp4" },
+    { name: "videoUrl", label: "Video", type: "video", required: true, hint: "Upload a video file (MP4, up to 200 MB) or paste a YouTube / Vimeo link" },
     { name: "description", label: "Short text", type: "textarea" },
     { name: "category", label: "Category (optional)", type: "text", hint: "e.g. Bharatanatyam. Videos with the same category get a filter button" },
     { name: "thumbnailUrl", label: "Cover picture (optional)", type: "image", hint: "YouTube videos use their own cover if you leave this empty" },
@@ -777,6 +778,57 @@ function Dashboard() {
   );
 }
 
+/* ---------------- video field (upload goes straight to Vercel Blob) ---------------- */
+function VideoField({ value, onChange }) {
+  const call = useCall();
+  const [pct, setPct] = React.useState(null);
+  const [error, setError] = React.useState("");
+  const isFile = /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(value || "");
+
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!/\.(mp4|webm|mov|m4v)$/i.test(file.name)) { setError("Choose an MP4, WebM or MOV video."); return; }
+    if (file.size > 200 * 1024 * 1024) { setError("This video is larger than 200 MB. Upload it to YouTube and paste the link instead."); return; }
+    setError("");
+    setPct(0);
+    try {
+      const { clientToken, pathname } = await call("/admin/video-upload-token", { method: "POST", body: { name: file.name } });
+      const blob = await blobPut(pathname, file, {
+        access: "public",
+        token: clientToken,
+        multipart: file.size > 8 * 1024 * 1024,
+        onUploadProgress: ({ percentage }) => setPct(Math.round(percentage)),
+      });
+      onChange(blob.url);
+    } catch (err) {
+      setError(err.message || "Upload failed.");
+    } finally {
+      setPct(null);
+    }
+  };
+
+  return (
+    <div className="ad-image" style={{ alignItems: "flex-start" }}>
+      {isFile ? <video src={value} controls preload="metadata" style={{ width: 200, borderRadius: 8, background: "#000" }} /> : <div className="ad-noimg">{value ? "Link" : "No video"}</div>}
+      <div className="ad-image-side">
+        <label className="ad-btn small">
+          {pct !== null ? `Uploading ${pct}%...` : isFile ? "Change video" : "Upload video"}
+          <input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" onChange={pick} hidden disabled={pct !== null} />
+        </label>
+        <input
+          type="text"
+          value={value || ""}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="or paste a YouTube / Vimeo / .mp4 link"
+        />
+        {error && <div className="ad-alert" role="alert">{error}</div>}
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- image field ---------------- */
 
 function ImageField({ value, onChange }) {
@@ -875,6 +927,8 @@ function EditForm({ cfg, item, onSave, onCancel, saving, error, opts = {}, asPag
                 <span className="ad-label">{f.label}{f.required && " *"}</span>
                 {f.type === "image" ? (
                   <ImageField value={values[f.name]} onChange={(v) => set(f.name, v)} />
+                ) : f.type === "video" ? (
+                  <VideoField value={values[f.name]} onChange={(v) => set(f.name, v)} />
                 ) : f.type === "textarea" ? (
                   <textarea rows={3} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)} />
                 ) : f.type === "icon" ? (
