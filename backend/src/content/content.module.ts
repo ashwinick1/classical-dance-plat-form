@@ -24,9 +24,11 @@ import { UserVideoUploadController, VideoUploadController } from './video-upload
 
 import { VideoSubmissionsController } from './video-submissions.controller';
 
+import { CommunityController } from './community.controller';
+
 @Module({
   imports: [PrismaModule, AuthModule], // AuthModule gives us JwtAuthGuard / JwtService
-  controllers: [UserVideoUploadController, VideoSubmissionsController, VideoUploadController, VideosController, MenuController, ArtistsController, AdminArtistsController, UploadsController, VendorController, ContentController, AdminController],
+  controllers: [CommunityController, UserVideoUploadController, VideoSubmissionsController, VideoUploadController, VideosController, MenuController, ArtistsController, AdminArtistsController, UploadsController, VendorController, ContentController, AdminController],
   providers: [ArtistsService, VendorService, ContentService, EventsService, PaymentsService, AdminGuard],
 })
 export class ContentModule {}

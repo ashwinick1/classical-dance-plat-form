@@ -131,6 +131,36 @@ const VIDEO_CONFIG = {
   ],
 };
 
+const ARTICLE_CONFIG = {
+  path: "articles", label: "Articles", resource: "articles", single: "article",
+  help: "Articles & Insights (/articles). Articles sent by visitors arrive hidden: open them, check, and tick Show on website to approve.",
+  imageField: "imageUrl", titleField: "title",
+  subFn: (r) => [r.status === "PENDING" && !r.isActive ? "NEW SUBMISSION - tick Show on website to approve" : "", r.submittedBy ? `from ${r.submittedBy} (${r.submittedEmail || ""})` : "", r.category].filter(Boolean).join(" · "),
+  fields: [
+    { name: "title", label: "Title", type: "text", required: true },
+    { name: "summary", label: "Short summary", type: "textarea", hint: "Shown on the article card" },
+    { name: "body", label: "Article", type: "textarea", rows: 14, required: true, hint: "Leave an empty line between paragraphs" },
+    { name: "imageUrl", label: "Cover picture", type: "image" },
+    { name: "author", label: "Author", type: "text" },
+    { name: "category", label: "Category (optional)", type: "text", hint: "Articles with the same category get a filter button" },
+    ORDER, ACTIVE,
+  ],
+};
+
+const PHOTO_CONFIG = {
+  path: "photos", label: "Photos", resource: "photos", single: "photo",
+  help: "The Photo Gallery (/gallery). Photos sent by visitors arrive hidden: check them and tick Show on website to approve.",
+  imageField: "imageUrl", titleField: "title",
+  subFn: (r) => [r.status === "PENDING" && !r.isActive ? "NEW SUBMISSION - tick Show on website to approve" : "", r.submittedBy ? `from ${r.submittedBy} (${r.submittedEmail || ""})` : "", r.category, r.caption].filter(Boolean).join(" · "),
+  fields: [
+    { name: "title", label: "Title", type: "text", required: true },
+    { name: "imageUrl", label: "Photo", type: "image", required: true },
+    { name: "caption", label: "Caption", type: "text" },
+    { name: "category", label: "Category (optional)", type: "text", hint: "Photos with the same category get a filter button" },
+    ORDER, ACTIVE,
+  ],
+};
+
 const ARTIST_CATEGORIES = ["Dancer", "Guru & Teacher", "Choreographer", "Musician & Vocalist", "Nattuvangam Artist", "Accompanist", "Judge & Evaluator", "Emerging Artist"];
 const ARTIST_DANCES = ["All Dance Forms", "Bharatanatyam", "Kathak", "Kuchipudi", "Odissi", "Kathakali", "Mohiniyattam", "Manipuri", "Sattriya"];
 
@@ -294,6 +324,8 @@ function Layout() {
             <NavLink key={s.path} to={`/admin/${s.path}`}>{s.label}</NavLink>
           ))}
           <NavLink to="/admin/videos" end>Videos (gallery)</NavLink>
+          <NavLink to="/admin/articles" end>Articles</NavLink>
+          <NavLink to="/admin/photos" end>Photos (gallery)</NavLink>
           <NavLink to="/admin/headings">Section headings</NavLink>
           <span className="ad-group">Events</span>
           <NavLink to="/admin/events" end>Events management</NavLink>
@@ -930,7 +962,7 @@ function EditForm({ cfg, item, onSave, onCancel, saving, error, opts = {}, asPag
                 ) : f.type === "video" ? (
                   <VideoField value={values[f.name]} onChange={(v) => set(f.name, v)} />
                 ) : f.type === "textarea" ? (
-                  <textarea rows={3} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)} />
+                  <textarea rows={f.rows || 3} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)} />
                 ) : f.type === "icon" ? (
                   <select value={values[f.name]} onChange={(e) => set(f.name, e.target.value)}>
                     <option value="">(none)</option>
@@ -1766,7 +1798,7 @@ export default function AdminApp() {
         {SECTIONS.map((s) => (
           <Route key={s.path} path={s.path} element={<Manager key={s.path} cfg={s} />} />
         ))}
-        {[...SECTIONS, ...MARKET_CONFIGS, EVENT_CATEGORY_CONFIG, ARTIST_CONFIG, VIDEO_CONFIG].flatMap((c) => [
+        {[...SECTIONS, ...MARKET_CONFIGS, EVENT_CATEGORY_CONFIG, ARTIST_CONFIG, VIDEO_CONFIG, ARTICLE_CONFIG, PHOTO_CONFIG].flatMap((c) => [
           <Route key={`${c.path}-new`} path={`${c.path}/new`} element={<ItemPage key={`${c.path}-new`} cfg={c} />} />,
           <Route key={`${c.path}-edit`} path={`${c.path}/:id`} element={<ItemPage key={`${c.path}-edit`} cfg={c} />} />,
         ])}
@@ -1776,6 +1808,8 @@ export default function AdminApp() {
         <Route path="artists" element={<Manager key="artists" cfg={ARTIST_CONFIG} />} />
         <Route path="artist-requests" element={<ArtistRequests />} />
         <Route path="videos" element={<Manager key="videos" cfg={VIDEO_CONFIG} />} />
+        <Route path="articles" element={<Manager key="articles" cfg={ARTICLE_CONFIG} />} />
+        <Route path="photos" element={<Manager key="photos" cfg={PHOTO_CONFIG} />} />
         <Route path="event-categories" element={<Manager key="event-categories" cfg={EVENT_CATEGORY_CONFIG} />} />
         <Route path="event-bookings" element={<Requests key="bookings" kind="bookings" />} />
         <Route path="event-requests" element={<Requests key="requests" kind="submissions" />} />
