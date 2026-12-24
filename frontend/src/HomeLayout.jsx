@@ -7,7 +7,7 @@ import "./HomeLayout.css";
 export const BUILTIN_SECTIONS = [
   ["hero", "Home banner", "/admin/banners"],
   ["quick_links", "Quick links", "/admin/quick-links"],
-  ["marketplace", "Marketplace", "/admin/market-categories"],
+  ["marketplace", "Marketplace", "/admin/home-layout/marketplace"],
   ["dance_forms", "Dance forms", "/admin/dance-forms"],
   ["events", "Upcoming events", "/admin/events"],
   ["community", "Community points", "/admin/community"],
