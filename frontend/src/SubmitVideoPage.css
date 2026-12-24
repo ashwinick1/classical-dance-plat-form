@@ -1,0 +1,14 @@
+.sv-main { max-width: 680px; margin: 0 auto; padding: 36px 20px 60px; }
+.sv-card { background: #fff; border: 1px solid #e6dcc3; border-radius: 12px; padding: 26px 24px; display: flex; flex-direction: column; gap: 16px; }
+.sv-card label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #064b4b; }
+.sv-card input, .sv-card textarea { font: inherit; font-weight: 400; color: #1d2b2b; padding: 11px 12px; border: 1px solid #d8cdb0; border-radius: 8px; background: #fffdf8; }
+.sv-card input:focus-visible, .sv-card textarea:focus-visible { outline: 3px solid #c9aa65; outline-offset: 1px; }
+.sv-card small { font-weight: 400; color: #5a6a6a; }
+.sv-intro { margin: 0; color: #3b4a4a; }
+.sv-error { background: #fdecea; border: 1px solid #e3a9a3; color: #8a2b22; padding: 10px 12px; border-radius: 8px; }
+.sv-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+.sv-btn { display: inline-block; text-decoration: none; font: inherit; font-weight: 600; padding: 11px 22px; border-radius: 8px; border: 1px solid #064b4b; background: #064b4b; color: #fff; cursor: pointer; }
+.sv-btn.light { background: #fff; color: #064b4b; }
+.sv-btn:disabled { opacity: .6; cursor: default; }
+.sv-done h2 { margin: 0; color: #064b4b; }
+.sv-done p { margin: 0; color: #3b4a4a; }

@@ -1,5 +1,6 @@
 import React from "react";
 import { X, Play } from "lucide-react";
+import { Link } from "react-router-dom";
 import { PageHeader, PageHero } from "./SharedLayout";
 import SiteFooter from "./SiteFooter";
 import { api } from "./api";
@@ -45,6 +46,7 @@ export default function VideosPage() {
       <PageHeader active="learn" />
       <PageHero title="Performance Videos" lines={["Watch curated performances and highlights"]} flat />
       <main className="vg-main">
+        <div className="vg-add"><Link to="/videos/add">+ Add your video</Link></div>
         {cats.length > 2 && (
           <div className="vg-cats" role="tablist">
             {cats.map((c) => (
@@ -95,3 +97,4 @@ export default function VideosPage() {
     </div>
   );
 }
+

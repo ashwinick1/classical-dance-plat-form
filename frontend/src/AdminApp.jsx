@@ -120,7 +120,7 @@ const EVENT_CATEGORY_CONFIG = {
 const VIDEO_CONFIG = {
   path: "videos", label: "Videos", resource: "videos", single: "video",
   help: "The Video gallery page (/videos). Paste a YouTube or Vimeo link, or a direct link to a video file (.mp4). Upload long videos to YouTube first, then paste the link here.",
-  imageField: "thumbnailUrl", titleField: "title", subFn: (r) => [r.category, r.videoUrl].filter(Boolean).join(" · "),
+  imageField: "thumbnailUrl", titleField: "title", subFn: (r) => [r.status === "PENDING" && !r.isActive ? "NEW SUBMISSION - tick Show on website to approve" : "", r.submittedBy ? `from ${r.submittedBy} (${r.submittedEmail || ""})` : "", r.category, r.videoUrl].filter(Boolean).join(" · "),
   fields: [
     { name: "title", label: "Title", type: "text", required: true },
     { name: "videoUrl", label: "Video", type: "video", required: true, hint: "Upload a video file (MP4, up to 200 MB) or paste a YouTube / Vimeo link" },

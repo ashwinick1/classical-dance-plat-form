@@ -296,4 +296,7 @@ model Video {
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  status         String   @default("APPROVED") @db.VarChar(20)
+  submittedBy    String?  @db.VarChar(120)
+  submittedEmail String?  @db.VarChar(160)
 }

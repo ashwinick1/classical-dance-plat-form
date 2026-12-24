@@ -20,3 +20,7 @@
 .vg-frame { aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; }
 .vg-frame iframe, .vg-frame video { width: 100%; height: 100%; border: 0; display: block; }
 .vg-close { position: absolute; top: -14px; right: -6px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #c9aa65; color: #064b4b; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+.vg-add { display: flex; justify-content: flex-end; margin-bottom: 18px; }
+.vg-add a { background: #064b4b; color: #fff; text-decoration: none; font-weight: 600; padding: 10px 20px; border-radius: 8px; }
+.vg-add a:focus-visible { outline: 3px solid #c9aa65; outline-offset: 2px; }

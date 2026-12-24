@@ -22,9 +22,11 @@ import { VideosController } from './videos.controller';
 
 import { VideoUploadController } from './video-upload.controller';
 
+import { VideoSubmissionsController } from './video-submissions.controller';
+
 @Module({
   imports: [PrismaModule, AuthModule], // AuthModule gives us JwtAuthGuard / JwtService
-  controllers: [VideoUploadController, VideosController, MenuController, ArtistsController, AdminArtistsController, UploadsController, VendorController, ContentController, AdminController],
+  controllers: [VideoSubmissionsController, VideoUploadController, VideosController, MenuController, ArtistsController, AdminArtistsController, UploadsController, VendorController, ContentController, AdminController],
   providers: [ArtistsService, VendorService, ContentService, EventsService, PaymentsService, AdminGuard],
 })
 export class ContentModule {}

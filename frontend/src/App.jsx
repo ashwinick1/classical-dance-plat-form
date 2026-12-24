@@ -10,6 +10,7 @@ import EventsPage from "./EventsPage";
 import { EventDetailPage, OrganizeEventPage } from "./EventPages";
 import ArtistsPage from "./ArtistsPage";
 import VideosPage from "./VideosPage";
+import SubmitVideoPage from "./SubmitVideoPage";
 import JoinArtistPage from "./JoinArtistPage";
 import DanceFormsPage from "./DanceFormsPage";
 import DanceFormDetailPage from "./DanceFormDetailPage";
@@ -363,6 +364,7 @@ export default function App() {
         <Route path="/events/:id" element={<EventDetailPage />} />
         <Route path="/artists" element={<ArtistsPage />} />
         <Route path="/videos" element={<VideosPage />} />
+        <Route path="/videos/add" element={<SubmitVideoPage />} />
         <Route path="/join-artist" element={<JoinArtistPage />} />
         <Route path="/academies" element={<AcademiesPage />} />
         <Route path="/admin/*" element={<AdminApp />} />
