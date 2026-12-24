@@ -1220,6 +1220,19 @@ function ItemPage({ cfg }) {
 
 /* ---------------- section headings ---------------- */
 
+const HEADING_DEFAULTS = {
+  market_title: "Shop for the stage",
+  market_text: "Costumes, temple jewellery, ghungroo and rentals from vendors who know classical dance.",
+  market_btn_shop: "Shop the marketplace",
+  market_btn_sell: "Sell on the platform",
+  market_cats_title: "Shop by category",
+  market_cats_link: "All categories",
+  market_products_title: "Featured products",
+  market_products_link: "View all",
+  market_vendors_title: "Vendors to know",
+  market_vendors_link: "View all",
+};
+
 function Headings() {
   const call = useCall();
   const [data, setData] = React.useState(null);
@@ -1256,7 +1269,7 @@ function Headings() {
           {Object.entries(data.labels).map(([key, label]) => (
             <div className="ad-field" key={key}>
               <span className="ad-label">{label}</span>
-              <input type="text" value={values[key] ?? ""} maxLength={500} onChange={(e) => setValues({ ...values, [key]: e.target.value })} />
+              <input type="text" value={values[key] ?? ""} maxLength={500} placeholder={HEADING_DEFAULTS[key] ? `Shown now: ${HEADING_DEFAULTS[key]}` : ""} onChange={(e) => setValues({ ...values, [key]: e.target.value })} />
             </div>
           ))}
           <div className="ad-actions">

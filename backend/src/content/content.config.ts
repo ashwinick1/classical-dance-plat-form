@@ -229,6 +229,14 @@ export const SETTING_KEYS: Record<string, string> = {
   learn_title: 'Learn & Explore – heading',
   market_title: 'Home Marketplace banner – heading',
   market_text: 'Home Marketplace banner – text',
+  market_btn_shop: 'Home Marketplace banner – shop button text',
+  market_btn_sell: 'Home Marketplace banner – sell button text',
+  market_cats_title: 'Home Marketplace – categories heading',
+  market_cats_link: 'Home Marketplace – categories link text',
+  market_products_title: 'Home Marketplace – products heading',
+  market_products_link: 'Home Marketplace – products link text',
+  market_vendors_title: 'Home Marketplace – vendors heading',
+  market_vendors_link: 'Home Marketplace – vendors link text',
 };
 
 /**

@@ -46,7 +46,7 @@ function Heading({ title, to, linkText = "View all" }) {
   );
 }
 
-function Banner({ title, text, categories }) {
+function Banner({ title, text, categories, shopText, sellText }) {
   const { user } = useAuth();
   const isVendor = String(user?.role || "").toUpperCase() === "VENDOR";
   const pictures = categories.filter((c) => c.imageUrl).slice(0, 3);
@@ -57,11 +57,11 @@ function Banner({ title, text, categories }) {
         <p>{text}</p>
         <div className="hm-banner-actions">
           <Link to="/marketplace" className="hm-btn gold">
-            Shop the marketplace <ArrowRight size={17} />
+            {shopText} <ArrowRight size={17} />
           </Link>
           {!isVendor && (
             <Link to="/register?role=vendor" className="hm-btn outline">
-              Sell on the platform
+              {sellText}
             </Link>
           )}
         </div>
@@ -82,11 +82,11 @@ function Banner({ title, text, categories }) {
   );
 }
 
-function Categories({ items }) {
+function Categories({ items, title, linkText }) {
   if (!items.length) return null;
   return (
     <section className="hm-block">
-      <Heading title="Shop by category" to="/marketplace" linkText="All categories" />
+      <Heading title={title} to="/marketplace" linkText={linkText} />
       <div className="hm-cats">
         {items.map((c) => (
           <Link key={c.id} to={`/marketplace?category=${c.id}`} className="hm-cat">
@@ -101,11 +101,11 @@ function Categories({ items }) {
   );
 }
 
-function Products({ items }) {
+function Products({ items, title, linkText }) {
   if (!items.length) return null;
   return (
     <section className="hm-block">
-      <Heading title="Featured products" to="/marketplace" />
+      <Heading title={title} to="/marketplace" linkText={linkText} />
       <div className="hm-products">
         {items.map((p) => (
           <Link key={p.id} to="/marketplace" className="hm-product">
@@ -124,11 +124,11 @@ function Products({ items }) {
   );
 }
 
-function Vendors({ items }) {
+function Vendors({ items, title, linkText }) {
   if (!items.length) return null;
   return (
     <section className="hm-block">
-      <Heading title="Vendors to know" to="/marketplace" />
+      <Heading title={title} to="/marketplace" linkText={linkText} />
       <div className="hm-vendors">
         {items.map((v) => {
           const Icon = VENDOR_ICONS[v.icon] || Sparkles;
@@ -166,10 +166,12 @@ export default function HomeMarketplace({ market, settings }) {
         title={settings?.market_title || DEFAULT_TITLE}
         text={settings?.market_text || DEFAULT_TEXT}
         categories={categories}
+        shopText={settings?.market_btn_shop || "Shop the marketplace"}
+        sellText={settings?.market_btn_sell || "Sell on the platform"}
       />
-      <Categories items={categories} />
-      <Products items={products} />
-      <Vendors items={vendors} />
+      <Categories items={categories} title={settings?.market_cats_title || "Shop by category"} linkText={settings?.market_cats_link || "All categories"} />
+      <Products items={products} title={settings?.market_products_title || "Featured products"} linkText={settings?.market_products_link || "View all"} />
+      <Vendors items={vendors} title={settings?.market_vendors_title || "Vendors to know"} linkText={settings?.market_vendors_link || "View all"} />
     </div>
   );
 }
