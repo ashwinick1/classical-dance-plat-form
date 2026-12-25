@@ -974,6 +974,9 @@ const MB_GROUPS = [
     ["market_img_size", "Picture size", "select", "medium", [["small", "Small"], ["medium", "Medium"], ["large", "Large"]]],
   ]],
   ["Rows below the banner", [
+    ["market_show_cats", "Categories row (Shop by category)", "select", "yes", [["yes", "Show"], ["no", "Hide"]]],
+    ["market_show_products", "Products row (Featured products)", "select", "yes", [["yes", "Show"], ["no", "Hide"]]],
+    ["market_show_vendors", "Vendors row (Vendors to know)", "select", "yes", [["yes", "Show"], ["no", "Hide"]]],
     ["market_cats_title", "Categories heading", "text", "Shop by category"],
     ["market_cats_link", "Categories link text", "text", "All categories"],
     ["market_products_title", "Products heading", "text", "Featured products"],

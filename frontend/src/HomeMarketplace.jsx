@@ -179,9 +179,9 @@ export default function HomeMarketplace({ market, settings }) {
         imageSide={settings?.market_img_side}
         imageSize={settings?.market_img_size}
       />
-      <Categories items={categories} title={settings?.market_cats_title || "Shop by category"} linkText={settings?.market_cats_link || "All categories"} />
-      <Products items={products} title={settings?.market_products_title || "Featured products"} linkText={settings?.market_products_link || "View all"} />
-      <Vendors items={vendors} title={settings?.market_vendors_title || "Vendors to know"} linkText={settings?.market_vendors_link || "View all"} />
+      {settings?.market_show_cats !== "no" && <Categories items={categories} title={settings?.market_cats_title || "Shop by category"} linkText={settings?.market_cats_link || "All categories"} />}
+      {settings?.market_show_products !== "no" && <Products items={products} title={settings?.market_products_title || "Featured products"} linkText={settings?.market_products_link || "View all"} />}
+      {settings?.market_show_vendors !== "no" && <Vendors items={vendors} title={settings?.market_vendors_title || "Vendors to know"} linkText={settings?.market_vendors_link || "View all"} />}
     </div>
   );
 }
