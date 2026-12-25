@@ -968,10 +968,8 @@ const MB_GROUPS = [
     ["market_btn_sell", "Sell button text", "text", "Sell on the platform"],
     ["market_btn_sell_url", "Sell button link", "link", "/register?role=vendor"],
   ]],
-  ["Banner pictures", [
-    ["market_img1", "Picture 1 (left)", "image", ""],
-    ["market_img2", "Picture 2 (middle)", "image", ""],
-    ["market_img3", "Picture 3 (right)", "image", ""],
+  ["Banner picture", [
+    ["market_img1", "Picture", "image", ""],
   ]],
   ["Rows below the banner", [
     ["market_cats_title", "Categories heading", "text", "Shop by category"],
@@ -1014,6 +1012,8 @@ function MarketBannerEditor() {
     setBusy(true);
     try {
       const body = Object.fromEntries(keys.map((k) => [k, (values[k] || "").trim()]));
+      body.market_img2 = "";
+      body.market_img3 = "";
       const d = await call("/admin/settings", { method: "PUT", body });
       setValues(Object.fromEntries(keys.map((k) => [k, d.settings[k] || ""])));
       setSaved(true);
@@ -1036,7 +1036,7 @@ function MarketBannerEditor() {
           {MB_GROUPS.map(([group, fields]) => (
             <div className="ad-panel" key={group} style={{ marginBottom: 18 }}>
               <h2 className="ad-h2">{group}</h2>
-              {group === "Banner pictures" && <p className="ad-sub">Leave all three empty to use your Marketplace category pictures.</p>}
+              {group === "Banner picture" && <p className="ad-sub">One tall picture (about 800 x 1000 px) shown in an arch next to the heading. Leave it empty to show your Marketplace category pictures instead.</p>}
               {fields.map(([k, label, kind, def]) => (
                 <div className="ad-field" key={k}>
                   <span className="ad-label">{label}</span>

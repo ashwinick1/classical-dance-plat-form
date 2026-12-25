@@ -332,3 +332,13 @@ header .ev-nav-links a[href="/marketplace"].active {
 @media (prefers-reduced-motion: reduce) {
   .hm-cat-arch img, .hm-product, .hm-btn { transition: none; }
 }
+
+/* one or two banner pictures: make them larger */
+.hm-arches.n1 .hm-arch { width: clamp(170px, 20vw, 290px); height: 100%; }
+.hm-arches.n2 .hm-arch { width: clamp(120px, 13vw, 190px); height: 88%; }
+.hm-arches.n2 .hm-arch:nth-child(2) { height: 100%; }
+
+/* one or two banner pictures: make them larger */
+.hm-arches.n1 .hm-arch { width: clamp(170px, 20vw, 290px); height: 100%; }
+.hm-arches.n2 .hm-arch { width: clamp(120px, 13vw, 190px); height: 88%; }
+.hm-arches.n2 .hm-arch:nth-child(2) { height: 100%; }
