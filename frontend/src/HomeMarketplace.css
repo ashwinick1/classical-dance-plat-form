@@ -342,3 +342,15 @@ header .ev-nav-links a[href="/marketplace"].active {
 .hm-arches.n1 .hm-arch { width: clamp(170px, 20vw, 290px); height: 100%; }
 .hm-arches.n2 .hm-arch { width: clamp(120px, 13vw, 190px); height: 88%; }
 .hm-arches.n2 .hm-arch:nth-child(2) { height: 100%; }
+
+/* banner picture: left or right, and three sizes */
+.hm-banner.pic-left { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+.hm-banner.pic-left .hm-arches { order: -1; }
+.hm-arches.n1.size-small .hm-arch { width: clamp(120px, 14vw, 200px); height: 90%; }
+.hm-arches.n1.size-large { height: clamp(300px, 32vw, 430px); }
+.hm-arches.n1.size-large .hm-arch { width: clamp(220px, 28vw, 400px); height: 100%; }
+@media (max-width: 800px) {
+  .hm-banner.pic-left { grid-template-columns: 1fr; }
+  .hm-banner.pic-left .hm-arches { order: 0; }
+  .hm-arches.n1.size-large { height: 260px; }
+}

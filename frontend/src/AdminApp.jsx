@@ -970,6 +970,8 @@ const MB_GROUPS = [
   ]],
   ["Banner picture", [
     ["market_img1", "Picture", "image", ""],
+    ["market_img_side", "Picture position", "select", "right", [["right", "Right of the text"], ["left", "Left of the text"]]],
+    ["market_img_size", "Picture size", "select", "medium", [["small", "Small"], ["medium", "Medium"], ["large", "Large"]]],
   ]],
   ["Rows below the banner", [
     ["market_cats_title", "Categories heading", "text", "Shop by category"],
@@ -1037,7 +1039,7 @@ function MarketBannerEditor() {
             <div className="ad-panel" key={group} style={{ marginBottom: 18 }}>
               <h2 className="ad-h2">{group}</h2>
               {group === "Banner picture" && <p className="ad-sub">One tall picture (about 800 x 1000 px) shown in an arch next to the heading. Leave it empty to show no picture. Remove it with the button, then click Save banner.</p>}
-              {fields.map(([k, label, kind, def]) => (
+              {fields.map(([k, label, kind, def, opts]) => (
                 <div className="ad-field" key={k}>
                   <span className="ad-label">{label}</span>
                   {kind === "image" ? (
@@ -1045,6 +1047,10 @@ function MarketBannerEditor() {
                       <ImageField value={values[k] || ""} onChange={(v) => setValues({ ...values, [k]: v })} />
                       {values[k] && <button type="button" className="ad-btn small danger" style={{ marginTop: 8 }} onClick={() => setValues({ ...values, [k]: "" })}>Remove picture</button>}
                     </>
+                  ) : kind === "select" ? (
+                    <select value={values[k] || def} onChange={(e) => setValues({ ...values, [k]: e.target.value })}>
+                      {opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
                   ) : kind === "textarea" ? (
                     <textarea rows={3} maxLength={500} value={values[k]} placeholder={def} onChange={(e) => setValues({ ...values, [k]: e.target.value })} />
                   ) : (

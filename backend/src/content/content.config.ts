@@ -261,6 +261,8 @@ export const SETTING_KEYS: Record<string, string> = {
   market_btn_shop_url: 'Home Marketplace banner – shop button link',
   market_btn_sell_url: 'Home Marketplace banner – sell button link',
   market_img1: 'Home Marketplace banner – picture 1 (left)',
+  market_img_side: 'Home Marketplace banner – picture side',
+  market_img_size: 'Home Marketplace banner – picture size',
   market_img2: 'Home Marketplace banner – picture 2 (middle)',
   market_img3: 'Home Marketplace banner – picture 3 (right)',
   market_btn_shop: 'Home Marketplace banner – shop button text',

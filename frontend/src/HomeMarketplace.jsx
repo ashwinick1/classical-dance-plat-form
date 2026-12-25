@@ -54,13 +54,13 @@ function BtnLink({ to, fallback, className, children }) {
   return <Link to={fallback} className={className}>{children}</Link>;
 }
 
-function Banner({ title, text, categories, shopText, sellText, shopUrl, sellUrl, images }) {
+function Banner({ title, text, categories, shopText, sellText, shopUrl, sellUrl, images, imageSide, imageSize }) {
   const { user } = useAuth();
   const isVendor = String(user?.role || "").toUpperCase() === "VENDOR";
   const custom = (images || []).filter(Boolean).map((u, i) => ({ id: `custom${i}`, imageUrl: u }));
   const pictures = custom.slice(0, 1);
   return (
-    <section className="hm-banner">
+    <section className={`hm-banner ${imageSide === "left" ? "pic-left" : ""}`}>
       <div className="hm-banner-text">
         <h2>{title}</h2>
         <p>{text}</p>
@@ -77,7 +77,7 @@ function Banner({ title, text, categories, shopText, sellText, shopUrl, sellUrl,
       </div>
 
       {pictures.length > 0 && (
-        <div className="hm-arches n1" aria-hidden="true">
+        <div className={`hm-arches n1 size-${["small", "large"].includes(imageSize) ? imageSize : "medium"}`} aria-hidden="true">
           <span className="hm-arch">
             <img src={pictures[0].imageUrl} alt="" loading="lazy" />
           </span>
@@ -176,6 +176,8 @@ export default function HomeMarketplace({ market, settings }) {
         shopUrl={settings?.market_btn_shop_url}
         sellUrl={settings?.market_btn_sell_url}
         images={[settings?.market_img1, settings?.market_img2, settings?.market_img3]}
+        imageSide={settings?.market_img_side}
+        imageSize={settings?.market_img_size}
       />
       <Categories items={categories} title={settings?.market_cats_title || "Shop by category"} linkText={settings?.market_cats_link || "All categories"} />
       <Products items={products} title={settings?.market_products_title || "Featured products"} linkText={settings?.market_products_link || "View all"} />
