@@ -1,3 +1,4 @@
+import { useState as __useState, useEffect as __useEffect } from "react";
 import React from "react";
 import { Link } from "react-router-dom";
 import {
@@ -54,13 +55,26 @@ function BtnLink({ to, fallback, className, children }) {
   return <Link to={fallback} className={className}>{children}</Link>;
 }
 
-function Banner({ title, text, categories, shopText, sellText, shopUrl, sellUrl, images, imageSide, imageSize }) {
+function Banner({ title, text, categories, shopText, sellText, shopUrl, sellUrl, images, imageSide, imageSize, imageFit, imageHeight, imageWidth, bannerHeight }) {
+  const __picSrc = (images || []).map((x) => (typeof x === "string" ? x : x?.imageUrl)).filter(Boolean)[0];
+  const [__picR, __setPicR] = __useState(0);
+  __useEffect(() => {
+    if (!__picSrc) { __setPicR(0); return; }
+    const im = new Image();
+    im.onload = () => __setPicR(im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0);
+    im.src = __picSrc;
+  }, [__picSrc]);
+  const __picMaxW = Math.min(800, Math.max(80, Number(imageWidth) || 400));
+  const __picH0 = Math.min(700, Math.max(80, Number(imageHeight) || 320));
+  const __picH = bannerHeight ? Math.min(__picH0, Math.max(80, Number(bannerHeight) - 120)) : __picH0;
+  const __picW = __picR ? Math.round(Math.min(__picMaxW, __picH * __picR)) : __picMaxW;
+
   const { user } = useAuth();
   const isVendor = String(user?.role || "").toUpperCase() === "VENDOR";
   const custom = (images || []).filter(Boolean).map((u, i) => ({ id: `custom${i}`, imageUrl: u }));
   const pictures = custom.slice(0, 1);
   return (
-    <section className={`hm-banner ${imageSide === "left" ? "pic-left" : ""}`}>
+    <section className={`hm-banner ${imageSide === "left" ? "pic-left" : ""} ${bannerHeight ? "bn-fixed" : ""}`} style={bannerHeight ? { "--bn-h": `${Math.min(900, Math.max(200, Number(bannerHeight) || 380))}px` } : undefined}>
       <div className="hm-banner-text">
         <h2>{title}</h2>
         <p>{text}</p>
@@ -77,7 +91,7 @@ function Banner({ title, text, categories, shopText, sellText, shopUrl, sellUrl,
       </div>
 
       {pictures.length > 0 && (
-        <div className={`hm-arches n1 size-${["small", "large"].includes(imageSize) ? imageSize : "medium"}`} aria-hidden="true">
+        <div className={`hm-arches n1 ${imageHeight || imageWidth || bannerHeight ? "pic-custom" : ""} size-${["small", "large"].includes(imageSize) ? imageSize : "medium"} fit-${imageFit === "crop" ? "crop" : "whole"}`} style={{ "--pic-fw": `${__picW}px`, "--pic-h": `${__picH}px` }} aria-hidden="true">
           <span className="hm-arch">
             <img src={pictures[0].imageUrl} alt="" loading="lazy" />
           </span>
@@ -177,6 +191,10 @@ export default function HomeMarketplace({ market, settings }) {
         images={[settings?.market_img1, settings?.market_img2, settings?.market_img3]}
         imageSide={settings?.market_img_side}
         imageSize={settings?.market_img_size}
+        imageHeight={settings?.market_img_height}
+        imageWidth={settings?.market_img_width}
+        bannerHeight={settings?.market_banner_height}
+        imageFit={settings?.market_img_fit}
       />
       {settings?.market_show_cats !== "no" && <Categories items={categories} title={settings?.market_cats_title || "Shop by category"} linkText={settings?.market_cats_link || "All categories"} />}
       {settings?.market_show_products !== "no" && <Products items={products} title={settings?.market_products_title || "Featured products"} linkText={settings?.market_products_link || "View all"} />}

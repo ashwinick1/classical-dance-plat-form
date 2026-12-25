@@ -968,11 +968,13 @@ const MB_GROUPS = [
     ["market_btn_shop_url", "Shop button link", "link", "/marketplace"],
     ["market_btn_sell", "Sell button text", "text", "Sell on the platform"],
     ["market_btn_sell_url", "Sell button link", "link", "/register?role=vendor"],
+    ["market_banner_height", "Banner height (the whole section)", "range", "380", { min: 240, max: 700, unit: "px" }],
   ]],
   ["Banner picture", [
     ["market_img1", "Picture", "image", ""],
     ["market_img_side", "Picture position", "select", "right", [["right", "Right of the text"], ["left", "Left of the text"]]],
-    ["market_img_size", "Picture size", "select", "medium", [["small", "Small"], ["medium", "Medium"], ["large", "Large"]]],
+    ["market_img_height", "Picture height", "range", "320", { min: 120, max: 700, unit: "px" }],
+    ["market_img_width", "Picture maximum width", "range", "400", { min: 120, max: 800, unit: "px" }],
   ]],
   ["Rows below the banner", [
     ["market_show_cats", "Categories row (Shop by category)", "select", "yes", [["yes", "Show"], ["no", "Hide"]]],
@@ -1051,6 +1053,13 @@ function MarketBannerEditor() {
                       <ImageField value={values[k] || ""} onChange={(v) => setValues({ ...values, [k]: v })} />
                       {values[k] && <button type="button" className="ad-btn small danger" style={{ marginTop: 8 }} onClick={() => setValues({ ...values, [k]: "" })}>Remove picture</button>}
                     </>
+                  ) : kind === "range" ? (
+                    <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+                      <input type="range" min={opts.min} max={opts.max} value={Math.min(opts.max, Math.max(opts.min, Number(values[k]) || Number(def)))} onChange={(e) => setValues({ ...values, [k]: e.target.value })} aria-label={label} style={{ flex: "1 1 160px", minWidth: 120, accentColor: "#064b4b" }} />
+                      <input type="number" min={opts.min} max={opts.max} value={values[k] || ""} placeholder={def} onChange={(e) => setValues({ ...values, [k]: e.target.value })} style={{ width: 90 }} aria-label={label + " in " + opts.unit} />
+                      <span>{opts.unit}</span>
+                      {values[k] && <button type="button" className="ad-btn small" onClick={() => setValues({ ...values, [k]: "" })}>Automatic</button>}
+                    </div>
                   ) : kind === "select" ? (
                     <select value={values[k] || def} onChange={(e) => setValues({ ...values, [k]: e.target.value })}>
                       {opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -1718,6 +1727,55 @@ function ThemePresets({ onPick, values }) {
   );
 }
 
+function HeroSizePanel() {
+  const call = useCall();
+  const { update } = useSiteTheme();
+  const specs = THEME_NUMBERS.filter((n) => n.key.startsWith("hero"));
+  const [values, setValues] = React.useState(null);
+  const [msg, setMsg] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  React.useEffect(() => {
+    call("/admin/settings")
+      .then((d) => setValues(Object.fromEntries(specs.map((s) => [s.key, d.settings[s.key] || ""]))))
+      .catch((e) => setMsg(e.message));
+  }, [call]);
+  const save = async () => {
+    setMsg("");
+    for (const s of specs) {
+      const v = values[s.key];
+      if (v && !(/^\d{1,4}$/.test(String(v)) && Number(v) >= s.min && Number(v) <= s.max)) { setMsg(`${s.label} must be between ${s.min} and ${s.max}`); return; }
+    }
+    setBusy(true);
+    try {
+      const d = await call("/admin/settings", { method: "PUT", body: Object.fromEntries(specs.map((s) => [s.key, values[s.key] || ""])) });
+      setValues(Object.fromEntries(specs.map((s) => [s.key, d.settings[s.key] || ""])));
+      update(d.settings);
+      setMsg("Saved ✓ The website uses the new size now.");
+    } catch (err) { setMsg(err.message); } finally { setBusy(false); }
+  };
+  if (!values) return msg ? <div className="ad-alert" role="alert">{msg}</div> : null;
+  return (
+    <div className="ad-panel" style={{ marginTop: 18 }}>
+      <h2 className="ad-h2">Banner size</h2>
+      {specs.map((s) => (
+        <div className="ad-field" key={s.key}>
+          <span className="ad-label">{s.label}</span>
+          <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+            <input type="range" min={s.min} max={s.max} value={Math.min(s.max, Math.max(s.min, Number(values[s.key]) || s.def))} onChange={(e) => setValues({ ...values, [s.key]: e.target.value })} aria-label={s.label} style={{ flex: "1 1 160px", minWidth: 120, accentColor: "#064b4b" }} />
+            <input type="number" min={s.min} max={s.max} value={values[s.key] || ""} placeholder={String(s.def)} onChange={(e) => setValues({ ...values, [s.key]: e.target.value })} style={{ width: 90 }} aria-label={s.label + " in px"} />
+            <span>px</span>
+            {values[s.key] && <button type="button" className="ad-btn small" onClick={() => setValues({ ...values, [s.key]: "" })}>Automatic</button>}
+          </div>
+        </div>
+      ))}
+      <div className="ad-actions">
+        {msg && <span className={msg.startsWith("Saved") ? "ad-ok" : "ad-alert"} role="status">{msg}</span>}
+        <button type="button" className="ad-btn gold" disabled={busy} onClick={save}>{busy ? "Saving..." : "Save banner size"}</button>
+      </div>
+    </div>
+  );
+}
+
 function WebsiteSettings() {
   const call = useCall();
   const { update } = useSiteTheme();
@@ -2168,11 +2226,11 @@ export default function AdminApp() {
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         {SECTIONS.map((s) => (
-          <Route key={s.path} path={s.path} element={<Manager key={s.path} cfg={s} />} />
+          <Route key={s.path} path={s.path} element={<><Manager key={s.path} cfg={s} />{s.path === "banners" && <HeroSizePanel />}</>} />
         ))}
         {[...SECTIONS, ...MARKET_CONFIGS, EVENT_CATEGORY_CONFIG, ARTIST_CONFIG, VIDEO_CONFIG, ARTICLE_CONFIG, PHOTO_CONFIG].flatMap((c) => [
-          <Route key={`${c.path}-new`} path={`${c.path}/new`} element={<ItemPage key={`${c.path}-new`} cfg={c} />} />,
-          <Route key={`${c.path}-edit`} path={`${c.path}/:id`} element={<ItemPage key={`${c.path}-edit`} cfg={c} />} />,
+          <Route key={`${c.path}-new`} path={`${c.path}/new`} element={<><ItemPage key={`${c.path}-new`} cfg={c} />{c.path === "banners" && <HeroSizePanel />}</>} />,
+          <Route key={`${c.path}-edit`} path={`${c.path}/:id`} element={<><ItemPage key={`${c.path}-edit`} cfg={c} />{c.path === "banners" && <HeroSizePanel />}</>} />,
         ])}
         <Route path="events" element={<Manager key="events-module" cfg={EVENT_CONFIG} />} />
         <Route path="events/new" element={<EventEditor />} />

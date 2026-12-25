@@ -24,8 +24,9 @@ export const THEME_NUMBERS = [
   { key: "logo_height", label: "Header logo height", min: 24, max: 160, def: 58, help: "Small pictures are scaled up to this height" },
   { key: "logo_max_width", label: "Header logo maximum width", min: 60, max: 400, def: 170, help: "Wide logos stop at this width" },
   { key: "footer_logo_height", label: "Footer and login page logo height", min: 30, max: 220, def: 90, help: "" },
-  { key: "hero_height", label: "Home banner height (computer)", min: 180, max: 900, def: 450, help: "Empty = automatic height" },
-  { key: "hero_height_mobile", label: "Home banner height (phone)", min: 140, max: 600, def: 260, help: "Empty = automatic height" },
+  { key: "hero_height", label: "Home banner height (computer)", min: 180, max: 900, def: 450, help: "" },
+  { key: "hero_height_mobile", label: "Home banner height (phone)", min: 140, max: 600, def: 260, help: "" },
+  { key: "hero_max_width", label: "Home banner width (computer)", min: 400, max: 2400, def: 1400, help: "" },
 ];
 
 export const FONT_HEADING = ["Playfair Display", "Cormorant Garamond", "Lora", "Merriweather", "Cinzel", "Poppins", "Nunito", "Lato"];
@@ -127,6 +128,8 @@ export function buildExtraCss(settings = {}) {
   const hh = whole(settings, "hero_height"), hm = whole(settings, "hero_height_mobile");
   if (hh) css.push(`@media (min-width:701px){.hero-banner{height:${hh}px!important}}`);
   if (hm) css.push(`@media (max-width:700px){.hero-banner{height:${hm}px!important}}`);
+  const hw = whole(settings, "hero_max_width");
+  if (hw) css.push(`@media (min-width:701px){.hero-banner{max-width:${hw}px!important;margin-left:auto!important;margin-right:auto!important}}`);
   const fit = pick(settings, "hero_fit"), pos = pick(settings, "hero_position");
   if (fit || pos) css.push(`.hero-banner-image{${fit ? `object-fit:${fit}!important;` : ""}${pos ? `object-position:${pos}!important` : ""}}`);
 

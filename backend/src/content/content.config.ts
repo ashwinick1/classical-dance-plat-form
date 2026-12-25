@@ -267,6 +267,10 @@ export const SETTING_KEYS: Record<string, string> = {
   market_show_vendors: 'Home Marketplace – show the vendors row',
   market_img_side: 'Home Marketplace banner – picture side',
   market_img_size: 'Home Marketplace banner – picture size',
+  market_img_fit: 'Home Marketplace banner – picture fit',
+  market_img_height: 'Home Marketplace banner – picture height',
+  market_img_width: 'Home Marketplace banner – picture maximum width',
+  market_banner_height: 'Home Marketplace banner – section height',
   market_img2: 'Home Marketplace banner – picture 2 (middle)',
   market_img3: 'Home Marketplace banner – picture 3 (right)',
   market_btn_shop: 'Home Marketplace banner – shop button text',
@@ -298,6 +302,7 @@ export const SITE_KEYS: Record<string, 'color' | 'url' | 'number' | 'choice'> = 
   footer_logo_height: 'number',
   hero_height: 'number',
   hero_height_mobile: 'number',
+  hero_max_width: 'number',
   hero_fit: 'choice',
   hero_position: 'choice',
   font_heading: 'choice',
@@ -313,6 +318,7 @@ export const SITE_RANGES: Record<string, [number, number]> = {
   footer_logo_height: [30, 220],
   hero_height: [180, 900],
   hero_height_mobile: [140, 600],
+  hero_max_width: [400, 2400],
 };
 
 /** Allowed values for the 'choice' settings. */
