@@ -58,7 +58,7 @@ function Banner({ title, text, categories, shopText, sellText, shopUrl, sellUrl,
   const { user } = useAuth();
   const isVendor = String(user?.role || "").toUpperCase() === "VENDOR";
   const custom = (images || []).filter(Boolean).map((u, i) => ({ id: `custom${i}`, imageUrl: u }));
-  const pictures = custom.length ? custom : categories.filter((c) => c.imageUrl).slice(0, 3);
+  const pictures = custom.slice(0, 1);
   return (
     <section className="hm-banner">
       <div className="hm-banner-text">
@@ -76,17 +76,13 @@ function Banner({ title, text, categories, shopText, sellText, shopUrl, sellUrl,
         </div>
       </div>
 
-      <div className={`hm-arches n${pictures.length}`} aria-hidden="true">
-        {pictures.length > 0 ? (
-          pictures.map((c) => (
-            <span className="hm-arch" key={c.id}>
-              <img src={c.imageUrl} alt="" loading="lazy" />
-            </span>
-          ))
-        ) : (
-          <span className="hm-arch empty"><ShoppingBag size={56} strokeWidth={1.2} /></span>
-        )}
-      </div>
+      {pictures.length > 0 && (
+        <div className="hm-arches n1" aria-hidden="true">
+          <span className="hm-arch">
+            <img src={pictures[0].imageUrl} alt="" loading="lazy" />
+          </span>
+        </div>
+      )}
     </section>
   );
 }

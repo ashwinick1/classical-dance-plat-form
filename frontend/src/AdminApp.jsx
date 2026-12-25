@@ -1036,12 +1036,15 @@ function MarketBannerEditor() {
           {MB_GROUPS.map(([group, fields]) => (
             <div className="ad-panel" key={group} style={{ marginBottom: 18 }}>
               <h2 className="ad-h2">{group}</h2>
-              {group === "Banner picture" && <p className="ad-sub">One tall picture (about 800 x 1000 px) shown in an arch next to the heading. Leave it empty to show your Marketplace category pictures instead.</p>}
+              {group === "Banner picture" && <p className="ad-sub">One tall picture (about 800 x 1000 px) shown in an arch next to the heading. Leave it empty to show no picture. Remove it with the button, then click Save banner.</p>}
               {fields.map(([k, label, kind, def]) => (
                 <div className="ad-field" key={k}>
                   <span className="ad-label">{label}</span>
                   {kind === "image" ? (
-                    <ImageField value={values[k] || ""} onChange={(v) => setValues({ ...values, [k]: v })} />
+                    <>
+                      <ImageField value={values[k] || ""} onChange={(v) => setValues({ ...values, [k]: v })} />
+                      {values[k] && <button type="button" className="ad-btn small danger" style={{ marginTop: 8 }} onClick={() => setValues({ ...values, [k]: "" })}>Remove picture</button>}
+                    </>
                   ) : kind === "textarea" ? (
                     <textarea rows={3} maxLength={500} value={values[k]} placeholder={def} onChange={(e) => setValues({ ...values, [k]: e.target.value })} />
                   ) : (
