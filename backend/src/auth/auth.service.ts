@@ -32,11 +32,13 @@ const OTP_MAX_ATTEMPTS = 5;
 const OTP_RESEND_SECONDS = 30;
 const RESET_MINUTES = 30;
 
+const MESSAGE_CENTRAL_BASE =
+  'https://cpaas.messagecentral.com';
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
-  /** OTP after registration / login is only enforced when REQUIRE_OTP=true in .env */
   private get otpRequired(): boolean {
     return process.env.REQUIRE_OTP === 'true';
   }
@@ -122,20 +124,177 @@ export class AuthService {
   }
 
   // ==========================================
-  // SEND LOCAL DEVELOPMENT OTP
+  // MESSAGE CENTRAL API
+  // ==========================================
+
+  private async messageCentralRequest(
+    path: string,
+    method: 'GET' | 'POST',
+  ): Promise<any> {
+    const token = process.env.MESSAGE_CENTRAL_AUTH_TOKEN;
+
+    if (!token) {
+      throw new ServiceUnavailableException(
+        'Message Central auth token is not configured',
+      );
+    }
+
+    try {
+      const response = await fetch(
+        `${MESSAGE_CENTRAL_BASE}${path}`,
+        {
+          method,
+          headers: {
+            authToken: token,
+            accept: '*/*',
+          },
+          signal: AbortSignal.timeout(15000),
+        },
+      );
+
+      const result: any = await response.json();
+
+      if (
+        response.status === 401 ||
+        response.status === 403
+      ) {
+        this.logger.error(
+          'Message Central authentication failed. Check token expiry.',
+        );
+
+        throw new ServiceUnavailableException(
+          'OTP service authentication failed. Please contact support.',
+        );
+      }
+
+      if (!response.ok) {
+        this.logger.error(
+          `Message Central HTTP error: ${response.status}`,
+        );
+
+        throw new ServiceUnavailableException(
+          'Message Central service is unavailable',
+        );
+      }
+
+      return result;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      this.logger.error(
+        'Message Central API connection failed',
+      );
+
+      throw new ServiceUnavailableException(
+        'Unable to connect to OTP service',
+      );
+    }
+  }
+
+  // ==========================================
+  // SEND OTP
   // ==========================================
 
   async sendOtp(dto: SendOtpDto) {
     const phone = this.normalizePhone(dto.phone);
 
-    // Local OTP mode must never run in production, unless OTP_DEV_MODE=true (testing only).
-    if (process.env.NODE_ENV === 'production' && process.env.OTP_DEV_MODE !== 'true') {
-      throw new ServiceUnavailableException(
-        'Local OTP mode is disabled in production',
+    // ========================================
+    // PRODUCTION: MESSAGE CENTRAL
+    // ========================================
+
+    if (process.env.NODE_ENV === 'production') {
+      if (!this.otpRequired) {
+        throw new ServiceUnavailableException(
+          'OTP verification is not enabled in production',
+        );
+      }
+
+      const latest = await this.prisma.otpCode.findFirst({
+        where: {
+          phone,
+          consumed: false,
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+      });
+
+      if (
+        latest &&
+        Date.now() - latest.createdAt.getTime() <
+          OTP_RESEND_SECONDS * 1000
+      ) {
+        throw new HttpException(
+          'Please wait 30 seconds before requesting another OTP',
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+
+      const params = new URLSearchParams({
+        countryCode: '91',
+        flowType: 'SMS',
+        mobileNumber: phone,
+        otpLength: '6',
+      });
+
+      const result = await this.messageCentralRequest(
+        `/verification/v3/send?${params.toString()}`,
+        'POST',
       );
+
+      const verificationId =
+        result?.data?.verificationId;
+
+      const success =
+        String(result?.responseCode) === '200' ||
+        String(result?.data?.responseCode) === '200';
+
+      if (!success || !verificationId) {
+        this.logger.error(
+          'Message Central did not return a successful verification ID',
+        );
+
+        throw new ServiceUnavailableException(
+          'Unable to send OTP. Please try again.',
+        );
+      }
+
+      // Invalidate older OTP sessions only after a new
+      // OTP has been successfully requested.
+      await this.prisma.otpCode.updateMany({
+        where: {
+          phone,
+          consumed: false,
+        },
+        data: {
+          consumed: true,
+        },
+      });
+
+      await this.prisma.otpCode.create({
+        data: {
+          phone,
+          verificationId: `MC:${verificationId}`,
+          expiresAt: new Date(
+            Date.now() + OTP_MINUTES * 60_000,
+          ),
+        },
+      });
+
+      return {
+        message: 'OTP sent successfully to your mobile number',
+        phone,
+        verificationId: String(verificationId),
+        expiresIn: OTP_MINUTES * 60,
+      };
     }
 
-    // Check resend cooldown.
+    // ========================================
+    // LOCAL DEVELOPMENT OTP
+    // ========================================
+
     const latest = await this.prisma.otpCode.findFirst({
       where: {
         phone,
@@ -157,7 +316,6 @@ export class AuthService {
       );
     }
 
-    // Consume previous OTP sessions.
     await this.prisma.otpCode.updateMany({
       where: {
         phone,
@@ -168,14 +326,11 @@ export class AuthService {
       },
     });
 
-    // Generate a secure six-digit OTP.
     const otp = randomInt(100000, 1000000).toString();
-
-    // Generate a random verification session ID.
     const sessionId = randomBytes(16).toString('hex');
 
-    // Store session ID and hashed OTP.
-    const storedValue = `${sessionId}:${this.hash(otp)}`;
+    const storedValue =
+      `${sessionId}:${this.hash(otp)}`;
 
     await this.prisma.otpCode.create({
       data: {
@@ -187,7 +342,6 @@ export class AuthService {
       },
     });
 
-    // Display OTP in the backend terminal for local testing.
     this.logger.warn(
       `[LOCAL DEVELOPMENT OTP] Mobile: ${phone} | OTP: ${otp}`,
     );
@@ -197,44 +351,105 @@ export class AuthService {
       phone,
       verificationId: sessionId,
       expiresIn: OTP_MINUTES * 60,
-
-      // Development only. Never return this in production.
       developmentOtp: otp,
     };
   }
 
   // ==========================================
-  // VERIFY LOCAL DEVELOPMENT OTP
+  // VERIFY OTP
   // ==========================================
 
   async verifyOtp(dto: VerifyOtpDto) {
     const phone = this.normalizePhone(dto.phone);
 
-    if (process.env.NODE_ENV === 'production' && process.env.OTP_DEV_MODE !== 'true') {
-      throw new ServiceUnavailableException(
-        'Local OTP verification is disabled in production',
-      );
-    }
+    // ========================================
+    // PRODUCTION: MESSAGE CENTRAL VERIFICATION
+    // ========================================
 
-    // Find the matching OTP session.
-    const otpRecord = await this.prisma.otpCode.findFirst({
-      where: {
-        phone,
-        verificationId: {
-          startsWith: `${dto.verificationId}:`,
+    if (process.env.NODE_ENV === 'production') {
+      if (!this.otpRequired) {
+        throw new ServiceUnavailableException(
+          'OTP verification is not enabled in production',
+        );
+      }
+
+      const otpRecord =
+        await this.prisma.otpCode.findFirst({
+          where: {
+            phone,
+            verificationId: `MC:${dto.verificationId}`,
+            consumed: false,
+          },
+        });
+
+      if (
+        !otpRecord ||
+        otpRecord.expiresAt < new Date()
+      ) {
+        throw new BadRequestException(
+          'Invalid or expired OTP request',
+        );
+      }
+
+      if (otpRecord.attempts >= OTP_MAX_ATTEMPTS) {
+        await this.prisma.otpCode.update({
+          where: {
+            id: otpRecord.id,
+          },
+          data: {
+            consumed: true,
+          },
+        });
+
+        throw new BadRequestException(
+          'Too many attempts. Please request a new OTP.',
+        );
+      }
+
+      await this.prisma.otpCode.update({
+        where: {
+          id: otpRecord.id,
         },
-        consumed: false,
-      },
-    });
+        data: {
+          attempts: {
+            increment: 1,
+          },
+        },
+      });
 
-    if (!otpRecord || otpRecord.expiresAt < new Date()) {
-      throw new BadRequestException(
-        'Invalid or expired OTP request',
+      const params = new URLSearchParams({
+        verificationId: dto.verificationId,
+        code: dto.otp,
+      });
+
+      const result = await this.messageCentralRequest(
+        `/verification/v3/validateOtp?${params.toString()}`,
+        'GET',
       );
-    }
 
-    // Maximum attempt validation.
-    if (otpRecord.attempts >= OTP_MAX_ATTEMPTS) {
+      const verified =
+        String(result?.data?.verificationStatus) ===
+        'VERIFICATION_COMPLETED';
+
+      if (!verified) {
+        const currentAttempts = otpRecord.attempts + 1;
+
+        if (currentAttempts >= OTP_MAX_ATTEMPTS) {
+          await this.prisma.otpCode.update({
+            where: {
+              id: otpRecord.id,
+            },
+            data: {
+              consumed: true,
+            },
+          });
+        }
+
+        throw new BadRequestException(
+          'Invalid OTP. Please try again.',
+        );
+      }
+
       await this.prisma.otpCode.update({
         where: {
           id: otpRecord.id,
@@ -243,59 +458,98 @@ export class AuthService {
           consumed: true,
         },
       });
+    } else {
+      // ======================================
+      // LOCAL DEVELOPMENT OTP VERIFICATION
+      // ======================================
 
-      throw new BadRequestException(
-        'Too many attempts. Please request a new OTP.',
-      );
-    }
+      const otpRecord =
+        await this.prisma.otpCode.findFirst({
+          where: {
+            phone,
+            verificationId: {
+              startsWith: `${dto.verificationId}:`,
+            },
+            consumed: false,
+          },
+        });
 
-    // Increment attempt count.
-    await this.prisma.otpCode.update({
-      where: {
-        id: otpRecord.id,
-      },
-      data: {
-        attempts: {
-          increment: 1,
+      if (
+        !otpRecord ||
+        otpRecord.expiresAt < new Date()
+      ) {
+        throw new BadRequestException(
+          'Invalid or expired OTP request',
+        );
+      }
+
+      if (otpRecord.attempts >= OTP_MAX_ATTEMPTS) {
+        await this.prisma.otpCode.update({
+          where: {
+            id: otpRecord.id,
+          },
+          data: {
+            consumed: true,
+          },
+        });
+
+        throw new BadRequestException(
+          'Too many attempts. Please request a new OTP.',
+        );
+      }
+
+      await this.prisma.otpCode.update({
+        where: {
+          id: otpRecord.id,
         },
-      },
-    });
+        data: {
+          attempts: {
+            increment: 1,
+          },
+        },
+      });
 
-    // Extract stored OTP hash.
-    const separatorIndex =
-      otpRecord.verificationId.lastIndexOf(':');
+      const separatorIndex =
+        otpRecord.verificationId.lastIndexOf(':');
 
-    const storedHash =
-      otpRecord.verificationId.substring(
-        separatorIndex + 1,
-      );
+      const storedHash =
+        otpRecord.verificationId.substring(
+          separatorIndex + 1,
+        );
 
-    // Compare entered OTP with stored hash.
-    const enteredHash = this.hash(dto.otp);
+      const enteredHash = this.hash(dto.otp);
 
-    if (!this.sameHash(storedHash, enteredHash)) {
-      throw new BadRequestException('Invalid OTP');
+      if (!this.sameHash(storedHash, enteredHash)) {
+        throw new BadRequestException('Invalid OTP');
+      }
+
+      await this.prisma.otpCode.update({
+        where: {
+          id: otpRecord.id,
+        },
+        data: {
+          consumed: true,
+        },
+      });
     }
 
-    // Mark OTP session as consumed.
-    await this.prisma.otpCode.update({
-      where: {
-        id: otpRecord.id,
-      },
-      data: {
-        consumed: true,
-      },
-    });
+    // ========================================
+    // CREATE USER SESSION
+    // ========================================
 
-    // Find existing user.
     let user = await this.prisma.user.findUnique({
       where: {
         phone,
       },
     });
 
-    // In test mode the code is shown on screen, so admin accounts can never log in with OTP.
-    if (user && user.role === UserRole.ADMIN && process.env.OTP_DEV_MODE === 'true') {
+    // Do not allow local test OTP to authenticate admins.
+    if (
+      user &&
+      user.role === UserRole.ADMIN &&
+      process.env.NODE_ENV !== 'production' &&
+      process.env.OTP_DEV_MODE === 'true'
+    ) {
       throw new BadRequestException('Invalid OTP');
     }
 
@@ -373,7 +627,6 @@ export class AuthService {
         ),
         role,
         isApproved: role === UserRole.VISITOR,
-        // no OTP step while REQUIRE_OTP is off
         phoneVerified: !this.otpRequired,
       },
     });
@@ -386,9 +639,11 @@ export class AuthService {
       };
     }
 
-    // Account is ready: log the person in straight away.
     return {
-      ...(await this.createSession(user, 'Account created successfully')),
+      ...(await this.createSession(
+        user,
+        'Account created successfully',
+      )),
       otpRequired: false,
     };
   }
@@ -426,7 +681,11 @@ export class AuthService {
       );
     }
 
-    if (this.otpRequired && user.phone && !user.phoneVerified) {
+    if (
+      this.otpRequired &&
+      user.phone &&
+      !user.phoneVerified
+    ) {
       throw new ForbiddenException({
         code: 'PHONE_NOT_VERIFIED',
         message: 'Please verify your mobile number',
@@ -454,9 +713,7 @@ export class AuthService {
     });
 
     if (!user || !user.email) {
-      return {
-        message,
-      };
+      return { message };
     }
 
     await this.prisma.passwordResetToken.deleteMany({
@@ -488,9 +745,7 @@ export class AuthService {
       );
     }
 
-    return {
-      message,
-    };
+    return { message };
   }
 
   // ==========================================
