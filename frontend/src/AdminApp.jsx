@@ -201,6 +201,7 @@ const MARKET_CONFIGS = [
       { name: "title", label: "Category name", type: "text", required: true },
       { name: "text", label: "Short text", type: "textarea" },
       { name: "imageUrl", label: "Picture", type: "image" },
+            { name: "showOnHome", label: "Show on the home page", type: "checkbox", hint: "Tick the categories you want on the home page. If none are ticked, the first few are shown." },
       ORDER, ACTIVE,
     ],
   },
@@ -1692,16 +1693,27 @@ function ChoiceField({ spec, value, onChange }) {
   );
 }
 
-function ThemePresets({ onPick }) {
+function presetIsOn(t, values) {
+  const v = values || {};
+  const keys = Object.keys(t.values || {});
+  if (!keys.length) return !PRESET_KEYS.some((k) => v[k]); // the original look = nothing customised
+  return keys.every((k) => String(v[k] || "").toLowerCase() === String(t.values[k]).toLowerCase());
+}
+
+function ThemePresets({ onPick, values }) {
   return (
     <div className="at-presets">
-      {THEME_PRESETS.map((t) => (
-        <button type="button" key={t.name} className="at-preset" onClick={() => onPick(t)}>
-          <span className="at-preset-swatch">{t.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>
-          <strong>{t.name}</strong>
-          <small>{t.note}</small>
-        </button>
-      ))}
+      {THEME_PRESETS.map((t) => {
+        const on = presetIsOn(t, values);
+        return (
+          <button type="button" key={t.name} className={"at-preset" + (on ? " on" : "")} aria-pressed={on} onClick={() => onPick(t)}>
+            <span className="at-preset-swatch">{t.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>
+            <strong>{t.name}</strong>
+            <small>{t.note}</small>
+            {on && <span className="at-preset-tag">Selected</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -1778,7 +1790,7 @@ function WebsiteSettings() {
         <div className="ad-panel at-panel">
           <h2>Theme presets</h2>
           <p className="ad-sub">Pick a ready-made look. It sets colours, fonts, corners and shadow. Your logo and sizes stay. You can still change anything below, and nothing changes on the website until you save.</p>
-          <ThemePresets onPick={(t) => { setValues((p) => ({ ...Object.fromEntries(Object.entries(p).filter(([k]) => !PRESET_KEYS.includes(k))), ...t.values })); setSaved(false); }} />
+          <ThemePresets values={values} onPick={(t) => { setValues((p) => ({ ...Object.fromEntries(Object.entries(p).filter(([k]) => !PRESET_KEYS.includes(k))), ...t.values })); setSaved(false); }} />
 
           <h2>Logo &amp; favicon</h2>
           <div className="ad-field">

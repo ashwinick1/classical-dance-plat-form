@@ -52,3 +52,8 @@ a.ad-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .at-unit { color: #6b7a75; }
 .at-select { min-width: 220px; padding: 8px 10px; border: 1px solid #cfc7b2; border-radius: 8px; background: #fff; font: inherit; }
 .at-hero { display: grid; place-items: center; color: #fff; font-size: 12px; opacity: .92; }
+
+/* chosen theme preset */
+.at-preset { position: relative; }
+.at-preset.on { border: 2px solid #c9aa65; background: #fffaf1; box-shadow: 0 0 0 3px rgba(201,170,101,.28); padding: 11px; }
+.at-preset-tag { position: absolute; top: 8px; right: 8px; background: #064b4b; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }

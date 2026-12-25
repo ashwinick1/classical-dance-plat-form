@@ -116,6 +116,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       text: { type: 'string', max: 300 },
       imageUrl: { type: 'url', max: 500 },
       sortOrder: { type: 'int' },
+      showOnHome: { type: 'bool' },
       isActive: { type: 'bool' },
     },
   },

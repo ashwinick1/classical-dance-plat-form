@@ -163,7 +163,6 @@ export default function HomeMarketplace({ market, settings }) {
   const categories = market.categories || [];
   const products = market.products || [];
   const vendors = market.vendors || [];
-  if (!categories.length && !products.length && !vendors.length) return null;
 
   return (
     <div className="hm" id="marketplace">

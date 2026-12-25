@@ -56,6 +56,8 @@ export const THEME_PRESETS = [
     values: { color_primary: "#0b4f6c", color_secondary: "#e0a63b", color_secondary_light: "#f4cf7d", color_background: "#f3f8fa", color_card: "#ffffff", color_text: "#1d2a33", color_line: "#cfdde4", font_heading: "Lora", font_body: "Nunito", corner_style: "large" } },
   { name: "Midnight", note: "Dark header, sharp and bold", swatch: ["#1b1f2a", "#d4af37", "#f6f5f2"],
     values: { color_primary: "#1b1f2a", color_secondary: "#d4af37", color_secondary_light: "#f0d77a", color_background: "#f6f5f2", color_card: "#ffffff", color_text: "#20212a", color_line: "#dcd8cb", font_heading: "Cinzel", font_body: "Open Sans", corner_style: "sharp", card_shadow: "soft" } },
+  { name: "Maroon and cream", note: "Deep wine red with warm gold", swatch: ["#6b1f2e", "#d99a3e", "#fbf6eb"],
+    values: { color_primary: "#6b1f2e", color_secondary: "#d99a3e", color_secondary_light: "#f0c878", color_background: "#fbf6eb", color_card: "#ffffff", color_text: "#2b1a1e", color_line: "#e6d9c3", font_heading: "Cormorant Garamond", font_body: "Lato", corner_style: "medium" } },
 ];
 
 export const THEME_KEYS = [

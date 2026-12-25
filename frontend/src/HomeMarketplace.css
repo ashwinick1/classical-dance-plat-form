@@ -354,3 +354,7 @@ header .ev-nav-links a[href="/marketplace"].active {
   .hm-banner.pic-left .hm-arches { order: 0; }
   .hm-arches.n1.size-large { height: 260px; }
 }
+
+/* square pictures instead of arches */
+.hm-cat-arch { aspect-ratio: 1 / 1; border-radius: 14px; }
+.hm-arch { border-radius: 16px; }

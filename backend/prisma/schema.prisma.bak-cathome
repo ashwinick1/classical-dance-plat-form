@@ -1,0 +1,363 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  VISITOR
+  ARTIST
+  ACADEMY
+  ORGANIZER
+  VENDOR
+  ADMIN
+}
+
+model User {
+  id            Int                  @id @default(autoincrement())
+  name          String?
+  orgName       String?
+  email         String?              @unique
+  phone         String?              @unique
+  passwordHash  String?
+  role          UserRole             @default(VISITOR)
+  isApproved    Boolean              @default(false)
+  phoneVerified Boolean              @default(false)
+  resetTokens   PasswordResetToken[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+}
+
+model OtpCode {
+  id             Int      @id @default(autoincrement())
+  phone          String
+  verificationId String   @unique
+  expiresAt      DateTime
+  attempts       Int      @default(0)
+  consumed       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([phone])
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Banner {
+  id        Int      @id @default(autoincrement())
+  title     String?  @db.VarChar(200)
+  imageUrl  String   @db.VarChar(500)
+  altText   String?  @db.VarChar(200)
+  linkUrl   String?  @db.VarChar(500)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  heading    String?  @db.VarChar(200)
+  text       String?  @db.VarChar(400)
+  buttonText String?  @db.VarChar(60)
+  buttonUrl  String?  @db.VarChar(500)
+  textAlign  String   @default("left") @db.VarChar(10)
+  textTone   String   @default("light") @db.VarChar(10)
+}
+
+// section = QUICK_LINK | DANCE_FORM | COMMUNITY | LEARN
+model HomeItem {
+  id          Int      @id @default(autoincrement())
+  section     String   @db.VarChar(30)
+  title       String   @db.VarChar(200)
+  description String?  @db.VarChar(500)
+  icon        String?  @db.VarChar(40)
+  imageUrl    String?  @db.VarChar(500)
+  linkUrl     String?  @db.VarChar(500)
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([section])
+}
+
+model Event {
+  id          Int            @id @default(autoincrement())
+  category    String         @db.VarChar(60)
+  title       String         @db.VarChar(200)
+  dateLabel   String         @db.VarChar(100)
+  location    String         @db.VarChar(200)
+  imageUrl    String?        @db.VarChar(500)
+  linkUrl     String?        @db.VarChar(500)
+  startDate   DateTime?
+  endDate     DateTime?
+  danceForm   String?        @db.VarChar(60)
+  venue       String?        @db.VarChar(200)
+  city        String?        @db.VarChar(100)
+  isFree      Boolean        @default(false)
+  price       Int?
+  description String?        @db.Text
+  organizer   String?        @db.VarChar(200)
+  bookingMode String?   @db.VarChar(20)
+  showOnHome  Boolean        @default(true)
+  sortOrder   Int            @default(0)
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  bookings    EventBooking[]
+}
+
+// A visitor's ticket request (kind BOOKING) or registration (kind REGISTRATION)
+model EventBooking {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  kind      String   @db.VarChar(20)
+  name      String   @db.VarChar(120)
+  email     String   @db.VarChar(190)
+  phone     String?  @db.VarChar(30)
+  seats     Int      @default(1)
+  note      String?  @db.VarChar(500)
+  status    String   @default("NEW") @db.VarChar(20)
+  paymentStatus     String    @default("NONE") @db.VarChar(20)
+  amount            Int?
+  razorpayOrderId   String?   @db.VarChar(60)
+  razorpayPaymentId String?   @db.VarChar(60)
+  paidAt            DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([eventId])
+  @@index([razorpayOrderId])
+}
+
+// "Organize an Event" requests from the website
+model EventSubmission {
+  id            Int       @id @default(autoincrement())
+  organizerName String    @db.VarChar(120)
+  email         String    @db.VarChar(190)
+  phone         String?   @db.VarChar(30)
+  title         String    @db.VarChar(200)
+  eventType     String    @db.VarChar(40)
+  danceForm     String?   @db.VarChar(60)
+  startDate     DateTime
+  endDate       DateTime?
+  venue         String    @db.VarChar(200)
+  city          String    @db.VarChar(100)
+  isFree        Boolean   @default(false)
+  price         Int?
+  description   String?   @db.Text
+  imageUrl      String?   @db.VarChar(500)
+  status        String    @default("NEW") @db.VarChar(20)
+  createdAt     DateTime  @default(now())
+}
+
+model SiteSetting {
+  key       String   @id @db.VarChar(100)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+model MarketCategory {
+  id        Int             @id @default(autoincrement())
+  title     String          @db.VarChar(200)
+  text      String?         @db.VarChar(300)
+  imageUrl  String?         @db.VarChar(500)
+  sortOrder Int             @default(0)
+  isActive  Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  products  MarketProduct[]
+}
+
+model MarketProduct {
+  id          Int             @id @default(autoincrement())
+  name        String          @db.VarChar(200)
+  tag         String?         @db.VarChar(60)
+  categoryId  Int?
+  category    MarketCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  price       Int?
+  imageUrl    String?         @db.VarChar(500)
+  description String?         @db.VarChar(500)
+  sortOrder   Int             @default(0)
+  showOnHome Boolean @default(false)
+  isActive    Boolean         @default(true)
+  ownerId   Int?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([categoryId])
+
+  @@index([ownerId])
+}
+
+model MarketVendor {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(200)
+  type      String   @db.VarChar(200)
+  rating    Float?
+  reviews   Int?
+  icon      String?  @db.VarChar(40)
+  sortOrder Int      @default(0)
+  showOnHome Boolean @default(false)
+  isActive  Boolean  @default(true)
+  ownerId   Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+// ADD these 3 models at the very END of prisma/schema.prisma (do not change anything above).
+
+// The event types shown in the bar on the Events page (Festivals, Workshops, ...). Managed in the admin.
+model EventCategory {
+  id             Int      @id @default(autoincrement())
+  name           String   @unique @db.VarChar(60)
+  label          String   @db.VarChar(60)
+  icon           String?  @db.VarChar(40)
+  defaultBooking String   @default("TICKETS") @db.VarChar(20)
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model UploadedImage {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
+model Artist {
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(200)
+  role       String   @db.VarChar(200)
+  category   String   @db.VarChar(60)
+  dance      String   @db.VarChar(60)
+  place      String?  @db.VarChar(200)
+  region     String?  @db.VarChar(100)
+  years      Int      @default(0)
+  imageUrl   String?  @db.VarChar(500)
+  isFeatured Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model ArtistRequest {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(120)
+  email     String   @db.VarChar(190)
+  phone     String   @db.VarChar(20)
+  category  String   @db.VarChar(60)
+  dance     String   @db.VarChar(60)
+  place     String   @db.VarChar(120)
+  years     Int      @default(0)
+  about     String?  @db.Text
+  link      String?  @db.VarChar(300)
+  imageUrl  String?  @db.VarChar(500)
+  status    String   @default("NEW") @db.VarChar(20)
+  createdAt DateTime @default(now())
+
+  @@index([status])
+}
+
+model MenuItem {
+  id        Int      @id @default(autoincrement())
+  label     String   @db.VarChar(60)
+  url       String   @db.VarChar(300)
+  parentId  Int?
+  showFor   String   @default("all") @db.VarChar(20)
+  newTab    Boolean  @default(false)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([parentId])
+}
+
+model Video {
+  id           Int      @id @default(autoincrement())
+  title        String   @db.VarChar(200)
+  description  String?  @db.VarChar(600)
+  videoUrl     String   @db.VarChar(500)
+  thumbnailUrl String?  @db.VarChar(500)
+  category     String?  @db.VarChar(60)
+  sortOrder    Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  status         String   @default("APPROVED") @db.VarChar(20)
+  submittedBy    String?  @db.VarChar(120)
+  submittedEmail String?  @db.VarChar(160)
+}
+
+model Article {
+  id             Int      @id @default(autoincrement())
+  title          String   @db.VarChar(200)
+  summary        String?  @db.VarChar(400)
+  body           String   @db.Text
+  imageUrl       String?  @db.VarChar(500)
+  author         String?  @db.VarChar(120)
+  category       String?  @db.VarChar(60)
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  status         String   @default("APPROVED") @db.VarChar(20)
+  submittedBy    String?  @db.VarChar(120)
+  submittedEmail String?  @db.VarChar(160)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Photo {
+  id             Int      @id @default(autoincrement())
+  title          String   @db.VarChar(200)
+  imageUrl       String   @db.VarChar(500)
+  caption        String?  @db.VarChar(300)
+  category       String?  @db.VarChar(60)
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  status         String   @default("APPROVED") @db.VarChar(20)
+  submittedBy    String?  @db.VarChar(120)
+  submittedEmail String?  @db.VarChar(160)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model HomeSection {
+  id          Int      @id @default(autoincrement())
+  type        String   @db.VarChar(20)
+  builtinKey  String?  @db.VarChar(30)
+  title       String?  @db.VarChar(200)
+  subtitle    String?  @db.VarChar(300)
+  body        String?  @db.Text
+  imageUrl    String?  @db.VarChar(500)
+  videoUrl    String?  @db.VarChar(500)
+  buttonText  String?  @db.VarChar(60)
+  buttonUrl   String?  @db.VarChar(500)
+  button2Text String?  @db.VarChar(60)
+  button2Url  String?  @db.VarChar(500)
+  align       String   @default("left") @db.VarChar(10)
+  theme       String   @default("light") @db.VarChar(10)
+  imageSide   String   @default("left") @db.VarChar(10)
+  height      Int?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

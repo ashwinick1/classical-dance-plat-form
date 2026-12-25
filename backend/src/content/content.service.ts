@@ -274,7 +274,7 @@ export class ContentService {
         orderBy: RESOURCES.events.orderBy,
       }),
       this.settingsMap(),
-      this.prisma.marketCategory.findMany({ where: { isActive: true }, orderBy: RESOURCES.marketCategories.orderBy, take: 6 }),
+      this.prisma.marketCategory.findMany({ where: { isActive: true }, orderBy: RESOURCES.marketCategories.orderBy }),
       this.prisma.marketProduct.findMany({ where: { isActive: true }, orderBy: RESOURCES.marketProducts.orderBy }),
       this.prisma.marketVendor.findMany({ where: { isActive: true }, orderBy: RESOURCES.marketVendors.orderBy }),
     ]);
@@ -282,9 +282,9 @@ export class ContentService {
     // Marketplace on the home page: the items marked "Show on home page"; if none are marked, the first few
     const pick = <T extends { showOnHome: boolean }>(rows: T[], max: number) => {
       const marked = rows.filter((r) => r.showOnHome);
-      return (marked.length ? marked : rows).slice(0, max);
+      return marked.slice(0, max);
     };
-    const market = { categories: mCats, products: pick(mProducts, 8), vendors: pick(mVendors, 4) };
+    const market = { categories: pick(mCats, 6), products: pick(mProducts, 8), vendors: pick(mVendors, 4) };
 
     const sections: Record<string, unknown[]> = {};
     for (const s of SECTIONS) sections[s] = items.filter((i) => i.section === s);
