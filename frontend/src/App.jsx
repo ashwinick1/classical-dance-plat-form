@@ -168,10 +168,10 @@ function Hero({ banners }) {
     <section className="hero-banner" id="home">
       {current.linkUrl ? <Wrap to={current.linkUrl} className="hero-link">{image}</Wrap> : image}
       {(current.heading || current.text || current.buttonText) && (
-        <div className={`hero-overlay ${current.textAlign || "left"} ${current.textTone || "light"}`}>
+        <div className={`hero-overlay ${current.textAlign || "left"} ${current.textTone || "light"}`} style={/^#[0-9a-fA-F]{6}$/.test(current.textColor || "") ? { color: current.textColor, textShadow: "none" } : undefined}>
           <div className="hero-overlay-inner">
-            {current.heading && <h2>{current.heading}</h2>}
-            {current.text && <p>{current.text}</p>}
+            {current.heading && <h2 style={current.headingSize ? { fontSize: `min(${current.headingSize}px, 9vw)` } : undefined}>{current.heading}</h2>}
+            {current.text && <p style={current.textSize ? { fontSize: `min(${current.textSize}px, 5.5vw)` } : undefined}>{current.text}</p>}
             <HlButton text={current.buttonText} url={current.buttonUrl} kind="primary" />
           </div>
         </div>

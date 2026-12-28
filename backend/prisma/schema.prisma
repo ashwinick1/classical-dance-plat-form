@@ -71,6 +71,9 @@ model Banner {
   buttonUrl  String?  @db.VarChar(500)
   textAlign  String   @default("left") @db.VarChar(10)
   textTone   String   @default("light") @db.VarChar(10)
+  headingSize Int?
+  textSize    Int?
+  textColor   String?  @db.VarChar(9)
 }
 
 // section = QUICK_LINK | DANCE_FORM | COMMUNITY | LEARN

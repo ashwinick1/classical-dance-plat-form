@@ -32,14 +32,14 @@ const SECTIONS = [
     fields: [
       { name: "imageUrl", label: "Banner image", type: "image", required: true, hint: "Wide picture, about 1920 x 700 px" },
       { name: "title", label: "Title (for your reference)", type: "text" },
-      { name: "altText", label: "Picture description (for screen readers)", type: "text" },
-      { name: "linkUrl", label: "Link when clicked (optional)", type: "text", hint: "e.g. /events or https://..." },
       { name: "heading", label: "Heading on the banner (optional)", type: "text" },
       { name: "text", label: "Text on the banner (optional)", type: "textarea" },
       { name: "buttonText", label: "Button text (optional)", type: "text", hint: "The button shows only when it has text and a link" },
       { name: "buttonUrl", label: "Button link", type: "text", hint: "e.g. /events or https://..." },
       { name: "textAlign", label: "Text position", type: "select", default: "left", options: [{ value: "left", label: "Left" }, { value: "center", label: "Centre" }, { value: "right", label: "Right" }] },
-      { name: "textTone", label: "Text colour", type: "select", default: "light", options: [{ value: "light", label: "White text (for dark pictures)" }, { value: "dark", label: "Dark text (for light pictures)" }] },
+      { name: "headingSize", label: "Heading size (px)", type: "number", empty: true, hint: "For example 48. Leave empty for the normal size." },
+      { name: "textSize", label: "Text size (px)", type: "number", empty: true, hint: "For example 20. Leave empty for the normal size." },
+      { name: "textColor", label: "Text colour", type: "color", hint: "Pick any colour. Default = white." },
       ORDER, ACTIVE,
     ],
   },
@@ -1259,6 +1259,11 @@ function ImageField({ value, onChange }) {
           placeholder="or paste /images/... or https://..."
           aria-label="Image address"
         />
+        {value && !busy && (
+          <button type="button" className="ad-btn small" style={{ color: "#b3261e", borderColor: "#b3261e", alignSelf: "flex-start" }} onClick={() => { setError(""); onChange(""); }}>
+            Remove image
+          </button>
+        )}
         {error && <span className="ad-err">{error}</span>}
       </div>
     </div>
@@ -1273,6 +1278,10 @@ const toInput = (f, v) => {
   if (v === undefined || v === null) return f.default !== undefined ? f.default : "";
   return v;
 };
+
+function AdModalWrap({ children }) {
+  return <div className="ad-modal" role="dialog" aria-modal="true">{children}</div>;
+}
 
 function EditForm({ cfg, item, onSave, onCancel, saving, error, opts = {}, asPage = false }) {
   const [values, setValues] = React.useState(() =>
@@ -1294,9 +1303,7 @@ function EditForm({ cfg, item, onSave, onCancel, saving, error, opts = {}, asPag
     onSave(body);
   };
 
-  const Wrap = asPage
-    ? ({ children }) => <>{children}</>
-    : ({ children }) => <div className="ad-modal" role="dialog" aria-modal="true">{children}</div>;
+  const Wrap = asPage ? React.Fragment : AdModalWrap;
 
   return (
     <Wrap>
@@ -1320,6 +1327,12 @@ function EditForm({ cfg, item, onSave, onCancel, saving, error, opts = {}, asPag
                   <VideoField value={values[f.name]} onChange={(v) => set(f.name, v)} />
                 ) : f.type === "textarea" ? (
                   <textarea rows={f.rows || 3} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)} />
+                ) : f.type === "color" ? (
+                  <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                    <input type="color" aria-label={f.label} value={/^#[0-9a-fA-F]{6}$/.test(values[f.name] || "") ? values[f.name] : "#ffffff"} onChange={(e) => set(f.name, e.target.value)} style={{ width: 56, height: 40, padding: 2 }} />
+                    <input type="text" value={values[f.name] || ""} placeholder="#ffffff" maxLength={7} onChange={(e) => set(f.name, e.target.value)} style={{ width: 120 }} aria-label={f.label + " code"} />
+                    {values[f.name] && <button type="button" className="ad-btn small" onClick={() => set(f.name, "")}>Default</button>}
+                  </div>
                 ) : f.type === "icon" ? (
                   <select value={values[f.name]} onChange={(e) => set(f.name, e.target.value)}>
                     <option value="">(none)</option>
