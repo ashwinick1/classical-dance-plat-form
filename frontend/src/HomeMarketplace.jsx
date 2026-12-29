@@ -108,7 +108,7 @@ function Categories({ items, title, linkText }) {
       <Heading title={title} to="/marketplace" linkText={linkText} />
       <div className="hm-cats">
         {items.map((c) => (
-          <Link key={c.id} to={`/marketplace?category=${c.id}`} className="hm-cat">
+          <Link key={c.id} to={`/marketplace/category/${c.id}`} className="hm-cat">
             <span className="hm-cat-arch">
               {c.imageUrl ? <img src={c.imageUrl} alt="" loading="lazy" /> : <ShoppingBag size={34} strokeWidth={1.3} />}
             </span>

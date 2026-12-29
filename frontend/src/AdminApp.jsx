@@ -1,4 +1,5 @@
 import React from "react";
+import { AdminOrders } from "./Shop";
 import { BUILTIN_SECTIONS, SECTION_TYPES } from "./HomeLayout";
 import { put as blobPut } from "@vercel/blob/client";
 import { Link, NavLink, Outlet, Route, Routes, useNavigate, useParams } from "react-router-dom";
@@ -335,6 +336,7 @@ function Layout() {
           <NavLink to="/admin/videos" end>Videos (gallery)</NavLink>
           <NavLink to="/admin/articles" end>Articles</NavLink>
           <NavLink to="/admin/photos" end>Photos (gallery)</NavLink>
+          <NavLink to="/admin/orders" end>Orders (shop)</NavLink>
           <NavLink to="/admin/headings">Section headings</NavLink>
           <span className="ad-group">Events</span>
           <NavLink to="/admin/events" end>Events management</NavLink>
@@ -2250,6 +2252,7 @@ export default function AdminApp() {
         <Route path="events/:id" element={<EventEditor />} />
         <Route path="artists" element={<Manager key="artists" cfg={ARTIST_CONFIG} />} />
         <Route path="artist-requests" element={<ArtistRequests />} />
+        <Route path="orders" element={<AdminOrders />} />
         <Route path="videos" element={<Manager key="videos" cfg={VIDEO_CONFIG} />} />
         <Route path="articles" element={<Manager key="articles" cfg={ARTICLE_CONFIG} />} />
         <Route path="photos" element={<Manager key="photos" cfg={PHOTO_CONFIG} />} />

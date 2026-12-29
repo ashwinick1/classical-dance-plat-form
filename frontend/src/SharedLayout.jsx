@@ -1,4 +1,5 @@
 import React from "react";
+import { HeaderShopIcons } from "./ShopStore";
 import { Link, useNavigate } from "react-router-dom";
 import { DANCE_FORMS } from "./danceFormsData";
 import { useAuth } from "./AuthContext";
@@ -37,12 +38,13 @@ export function PageHeader({ active }) {
         </div>
 
         <div className="ev-nav-actions">
+          <HeaderShopIcons />
           <button type="button" aria-label="Search"><Search size={20} /></button>
           <button type="button" aria-label="Notifications"><Bell size={20} /></button>
           {user ? (
-            <button type="button" className="ev-login" onClick={() => { close(); logout(); navigate("/"); }}>
+            <button type="button" className="ev-login" onClick={() => { close(); navigate("/account"); }}>
               <span className="ev-login-icon"><UserRound size={20} /></span>
-              {user.name.split(" ")[0]} · Log out
+              {user.name.split(" ")[0]}
             </button>
           ) : (
             <button type="button" className="ev-login" onClick={() => { close(); navigate("/login"); }}>

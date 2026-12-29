@@ -27,6 +27,8 @@ import { LearnCard } from "./LearnVideo";
 import { MenuLinks } from "./SiteMenu";
 import { HOME_DEFAULTS, HOME_TEXT } from "./homeDefaults";
 import MarketplacePage from "./MarketplacePage";
+import { AccountPage } from "./Account";
+import { CartPage, CheckoutPage, MyOrdersPage, ProductPage, WishlistPage, CategoryPage } from "./Shop";
 import HomeMarketplace from "./HomeMarketplace";
 import VendorDashboard from "./VendorDashboard";
 import SiteFooter from "./SiteFooter";
@@ -95,10 +97,10 @@ function Header() {
         </div>
 
         {user ? (
-          <button type="button" className="nav-login" onClick={() => { closeMenu(); logout(); }}>
-            <span className="nav-login-icon"><UserRound size={18} /></span>
-            <span className="nav-login-text">{(user?.name || "User").trim().split(/\s+/)[0]} · Log out</span>
-          </button>
+        <button type="button" className="nav-login" onClick={() => { closeMenu(); navigate("/account"); }}>
+  <span className="nav-login-icon"><UserRound size={18} /></span>
+  <span className="nav-login-text">{(user?.name || "User").trim().split(/\s+/)[0]}</span>
+</button>
         ) : (
           <button type="button" className="nav-login" onClick={() => { closeMenu(); navigate("/login"); }}>
             <span className="nav-login-icon"><UserRound size={18} /></span>
@@ -398,6 +400,14 @@ export default function App() {
         <Route path="/register" element={<LoginPage start="register" />} />
         <Route path="/reset-password" element={<LoginPage start="reset" />} />
         <Route path="/marketplace" element={<MarketplacePage />} />
+        <Route path="/marketplace/product/:id" element={<ProductPage />} />
+        <Route path="/marketplace/category/:id" element={<CategoryPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/account" element={<AccountPage />} />
+        <Route path="/account/:tab" element={<AccountPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/my-orders" element={<MyOrdersPage />} />
         <Route path="/dashboard/*" element={<VendorDashboard />} />
         <Route path="/dance-forms" element={<DanceFormsPage />} />
         <Route path="/dance-forms/:slug" element={<DanceFormDetailPage />} />

@@ -28,6 +28,7 @@ import {
 
 import { api } from "./api";
 import { useAuth } from "./AuthContext";
+import { VendorOrders } from "./Shop";
 import { PageHeader } from "./SharedLayout";
 import SiteFooter from "./SiteFooter";
 import "./EventsPage.css";
@@ -381,6 +382,7 @@ function Frame() {
         <nav aria-label="Vendor dashboard">
           <NavLink end to="/dashboard"><LayoutDashboard size={18} /> Overview</NavLink>
           <NavLink to="/dashboard/products"><Package size={18} /> My products</NavLink>
+          <NavLink to="/dashboard/orders"><ShoppingBag size={18} /> Orders</NavLink>
           <NavLink to="/dashboard/shop"><Store size={18} /> My shop</NavLink>
         </nav>
       </aside>
@@ -433,6 +435,7 @@ export default function VendorDashboard() {
             <Route path="products/new" element={<ProductFormRoute />} />
             <Route path="products/:id" element={<ProductFormRoute />} />
             <Route path="shop" element={<Shop />} />
+            <Route path="orders" element={<VendorOrders />} />
             <Route path="*" element={<Overview />} />
           </Route>
         </Routes>

@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import { api } from "./api";
+import { useWishlist } from "./ShopStore";
 import { useAuth } from "./AuthContext";
 
 import { PageHeader, PageHero } from "./SharedLayout";
@@ -92,12 +93,7 @@ function Heading({ title, action }) {
 
 function CategoryCard({ item, active, onSelect }) {
   return (
-    <button
-      type="button"
-      className={`mp-cat ${active ? "active" : ""}`}
-      onClick={() => onSelect(item.id)}
-      aria-pressed={active}
-    >
+    <Link to={`/marketplace/category/${item.id}`} className={`mp-cat ${active ? "active" : ""}`}>
       {item.imageUrl && <img src={item.imageUrl} alt={item.title} loading="lazy" />}
       <span className="mp-cat-body">
         <span>
@@ -106,7 +102,7 @@ function CategoryCard({ item, active, onSelect }) {
         </span>
         <ChevronRight size={16} />
       </span>
-    </button>
+    </Link>
   );
 }
 
@@ -114,7 +110,7 @@ function ProductCard({ product, liked, onLike }) {
   return (
     <article className="mp-product">
       <div className="mp-product-img">
-        {product.imageUrl && <img src={product.imageUrl} alt={product.name} loading="lazy" />}
+        {product.imageUrl && <Link to={`/marketplace/product/${product.id}`}><img src={product.imageUrl} alt={product.name} loading="lazy" /></Link>}
         <button
           type="button"
           className={`mp-heart ${liked ? "on" : ""}`}
@@ -126,7 +122,7 @@ function ProductCard({ product, liked, onLike }) {
         </button>
       </div>
       <div className="mp-product-body">
-        <h3>{product.name}</h3>
+        <h3><Link to={`/marketplace/product/${product.id}`}>{product.name}</Link></h3>
         <div className="mp-product-meta">
           {product.tag ? <span className="mp-chip">{product.tag}</span> : <span />}
           {product.price != null && <span className="mp-price">{rupees(product.price)}</span>}
@@ -166,11 +162,11 @@ export default function MarketplacePage() {
   const isVendor = String(user?.role || "").toUpperCase() === "VENDOR";
   const fromLink = Number(params.get("category")) || null; // e.g. /marketplace?category=3 from the home page
   const [category, setCategory] = React.useState(fromLink);
-  const [liked, setLiked] = React.useState([]);
+  const wishlist = useWishlist();
+  const liked = wishlist.ids;
 
   const selectCategory = (key) => setCategory((prev) => (prev === key ? null : key));
-  const toggleLike = (id) =>
-    setLiked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const toggleLike = (id) => wishlist.toggle(id);
 
   const market = useMarket();
   const CATEGORIES = market?.categories || [];
