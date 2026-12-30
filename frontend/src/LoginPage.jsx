@@ -29,35 +29,11 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/+$
 const ROLES = [
   {
     key: "visitor",
-    label: "Visitor / Student",
-    text: "Browse, book events, buy and enquire",
+    label: "Visitor",
+    text: "Browse, book events, buy, join and enquire",
     Icon: UserRound,
     approval: false,
     orgLabel: ""
-  },
-  {
-    key: "artist",
-    label: "Artist / Guru",
-    text: "Profile, portfolio and enquiries",
-    Icon: PersonStanding,
-    approval: true,
-    orgLabel: "Professional name"
-  },
-  {
-    key: "academy",
-    label: "Academy",
-    text: "Courses, admissions and students",
-    Icon: Landmark,
-    approval: true,
-    orgLabel: "Academy name"
-  },
-  {
-    key: "organizer",
-    label: "Event Organizer",
-    text: "Create events and sell tickets",
-    Icon: CalendarDays,
-    approval: true,
-    orgLabel: "Organization name"
   },
   {
     key: "vendor",

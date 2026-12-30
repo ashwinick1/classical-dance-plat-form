@@ -1,4 +1,5 @@
 import React from "react";
+import { AccountMenuManager, AccountMenuForm } from "./AccountMenuAdmin";
 import { AdminOrders } from "./Shop";
 import { BUILTIN_SECTIONS, SECTION_TYPES } from "./HomeLayout";
 import { put as blobPut } from "@vercel/blob/client";
@@ -328,6 +329,7 @@ function Layout() {
           <NavLink to="/admin" end>Dashboard</NavLink>
           <NavLink to="/admin/website-settings">Website settings</NavLink>
           <NavLink to="/admin/menu">Menu</NavLink>
+          <NavLink to="/admin/account-menu">Account menu</NavLink>
           <span className="ad-group">Home page</span>
           <NavLink to="/admin/home-layout">Home layout</NavLink>
           {SECTIONS.map((s) => (
@@ -352,6 +354,8 @@ function Layout() {
           {MARKET_CONFIGS.map((m) => (
             <NavLink key={m.path} to={`/admin/${m.path}`}>{m.label.replace("Marketplace ", "").replace(/^./, (c) => c.toUpperCase())}</NavLink>
           ))}
+          <span className="ad-group">Settings</span>
+          <NavLink to="/admin/email-management">Email Management</NavLink>
         </nav>
       </aside>
 
@@ -2229,6 +2233,98 @@ function Requests({ kind }) {
   );
 }
 
+/* ---------------- email management ---------------- */
+
+function EmailManagement() {
+  const [form, setForm] = React.useState({
+    host: "", port: "587", security: "STARTTLS", username: "",
+    password: "", fromEmail: "", fromName: "Nrityadhara",
+  });
+  const [notice, setNotice] = React.useState("");
+  const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
+
+  return (
+    <section className="ad-email-page">
+      <h1 className="ad-h1">Email Management</h1>
+      <p className="ad-sub">Configure your SMTP provider and manage the emails sent to customers.</p>
+
+      <section className="ad-email-panel">
+        <div className="ad-email-panel-heading">
+          <h2>SMTP server settings</h2>
+          <p>Enter the SMTP details provided by your email service. Credentials will be securely stored by the backend when the settings API is connected.</p>
+        </div>
+
+        <div className="ad-email-grid">
+          <label className="ad-email-field">
+            <span>SMTP host <b>*</b></span>
+            <input type="text" value={form.host} onChange={update("host")} placeholder="smtp.example.com" autoComplete="off" />
+          </label>
+
+          <label className="ad-email-field">
+            <span>SMTP port <b>*</b></span>
+            <input type="number" min="1" max="65535" value={form.port} onChange={update("port")} placeholder="587" />
+          </label>
+
+          <label className="ad-email-field">
+            <span>Security</span>
+            <select value={form.security} onChange={update("security")}>
+              <option value="STARTTLS">STARTTLS</option>
+              <option value="SSL">SSL/TLS</option>
+              <option value="NONE">None</option>
+            </select>
+          </label>
+
+          <label className="ad-email-field">
+            <span>SMTP username <b>*</b></span>
+            <input type="text" value={form.username} onChange={update("username")} autoComplete="off" placeholder="SMTP username" />
+          </label>
+
+          <label className="ad-email-field">
+            <span>SMTP password / key <b>*</b></span>
+            <input type="password" value={form.password} onChange={update("password")} autoComplete="new-password" placeholder="SMTP password or API key" />
+          </label>
+
+          <label className="ad-email-field">
+            <span>Sender email <b>*</b></span>
+            <input type="email" value={form.fromEmail} onChange={update("fromEmail")} placeholder="noreply@yourdomain.com" />
+          </label>
+
+          <label className="ad-email-field">
+            <span>Sender name</span>
+            <input type="text" value={form.fromName} onChange={update("fromName")} placeholder="Nrityadhara" />
+          </label>
+        </div>
+
+        <div className="ad-email-actions">
+          <button type="button" className="ad-btn" onClick={() => setNotice("SMTP connection testing will be enabled after the secure backend settings API is implemented.")}>Test connection</button>
+          <button type="button" className="ad-btn gold" onClick={() => setNotice("The form layout is ready. Secure backend storage and SMTP connection are the next implementation step.")}>Save SMTP settings</button>
+        </div>
+        {notice && <div className="ad-alert" role="status">{notice}</div>}
+      </section>
+
+      <section className="ad-email-panel">
+        <div className="ad-email-panel-heading">
+          <h2>Customer email templates</h2>
+          
+        </div>
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead><tr><th>Template</th><th>Trigger</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Customer welcome</td><td>After customer registration</td><td>Not configured</td></tr>
+              <tr><td>Event registration</td><td>After event registration</td><td>Not configured</td></tr>
+              <tr><td>Ticket booking</td><td>After ticket booking</td><td>Not configured</td></tr>
+              <tr><td>Payment confirmation</td><td>After successful payment</td><td>Not configured</td></tr>
+              <tr><td>Order confirmation</td><td>After successful purchase</td><td>Not configured</td></tr>
+              <tr><td>Password reset</td><td>After password reset request</td><td>Not configured</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  );
+}
+
 /* ---------------- entry ---------------- */
 
 export default function AdminApp() {
@@ -2260,6 +2356,10 @@ export default function AdminApp() {
         <Route path="event-bookings" element={<Requests key="bookings" kind="bookings" />} />
         <Route path="event-requests" element={<Requests key="requests" kind="submissions" />} />
         <Route path="website-settings" element={<WebsiteSettings />} />
+        <Route path="email-management" element={<EmailManagement />} />
+        <Route path="account-menu" element={<AccountMenuManager />} />
+        <Route path="account-menu/new" element={<AccountMenuForm />} />
+        <Route path="account-menu/:id" element={<AccountMenuForm />} />
         <Route path="home-layout" element={<HomeLayoutManager />} />
         <Route path="home-layout/marketplace" element={<MarketBannerEditor />} />
         <Route path="home-layout/new/:type" element={<HomeSectionForm />} />

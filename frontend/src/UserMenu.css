@@ -1,0 +1,10 @@
+.um-wrap { position: relative; display: inline-flex; }
+.um-trigger { display: inline-flex; align-items: center; gap: 8px; }
+.um-iconlink { display: inline-flex; color: inherit; text-decoration: none; }
+.um-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 4px 2px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.um-chev { margin-left: 2px; transition: transform .15s; flex: none; }
+.um-chev.up { transform: rotate(180deg); }
+body .um-menu { gap: 2px; padding: 8px; background: #fffaf0; border: 1px solid #ead9b0; border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); box-sizing: border-box; font-family: inherit; }
+body .um-menu a, body .um-menu button { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; box-sizing: border-box; margin: 0; padding: 11px 12px; border: 0; border-radius: 8px; background: none; color: #3b3626; font: inherit; font-size: 15px; font-weight: 500; line-height: 1.3; text-decoration: none; text-align: left; cursor: pointer; white-space: nowrap; }
+body .um-menu a:hover, body .um-menu button:hover, body .um-menu a:focus-visible, body .um-menu button:focus-visible { background: #f5e8c6; outline: none; color: #3b3626; }
+body .um-menu button:last-child { border-top: 1px solid #f0e4c4; border-radius: 0 0 8px 8px; margin-top: 4px; padding-top: 13px; }

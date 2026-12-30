@@ -1,5 +1,6 @@
 import React from "react";
 import { Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
+import UserMenu from "./UserMenu";
 import {
   MapPin, UserRound, ChevronDown, CalendarDays, Trophy, GraduationCap, UsersRound, BookOpen,
   Handshake, Layers, Menu, X, Music, Star, Heart, Globe, Award, Ticket, Video, Mic, Sparkles,
@@ -27,7 +28,7 @@ import { LearnCard } from "./LearnVideo";
 import { MenuLinks } from "./SiteMenu";
 import { HOME_DEFAULTS, HOME_TEXT } from "./homeDefaults";
 import MarketplacePage from "./MarketplacePage";
-import { AccountPage } from "./Account";
+import { AccountPage, TicketPage } from "./Account";
 import { CartPage, CheckoutPage, MyOrdersPage, ProductPage, WishlistPage, CategoryPage } from "./Shop";
 import HomeMarketplace from "./HomeMarketplace";
 import VendorDashboard from "./VendorDashboard";
@@ -97,10 +98,7 @@ function Header() {
         </div>
 
         {user ? (
-        <button type="button" className="nav-login" onClick={() => { closeMenu(); navigate("/account"); }}>
-  <span className="nav-login-icon"><UserRound size={18} /></span>
-  <span className="nav-login-text">{(user?.name || "User").trim().split(/\s+/)[0]}</span>
-</button>
+        <UserMenu btnClass="nav-login" iconClass="nav-login-icon" textClass="nav-login-text" iconSize={18} onNavigate={closeMenu} />
         ) : (
           <button type="button" className="nav-login" onClick={() => { closeMenu(); navigate("/login"); }}>
             <span className="nav-login-icon"><UserRound size={18} /></span>
@@ -405,6 +403,7 @@ export default function App() {
         <Route path="/cart" element={<CartPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/account/:tab" element={<AccountPage />} />
+        <Route path="/account/ticket/:id" element={<TicketPage />} />
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/my-orders" element={<MyOrdersPage />} />

@@ -48,3 +48,29 @@
 .ma-item img, .ma-item-ph { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #f1ead9; }
 @media (max-width: 1000px) { .ma-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ma-two { grid-template-columns: 1fr; } .ma-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 800px) { .ma-layout { grid-template-columns: 1fr; } .ma-menu { position: static; } .ma-row { grid-template-columns: 10px minmax(0, 1fr) auto; } .ma-row-side { display: none; } }
+
+/* narrower profile boxes, change password, tickets */
+.ma-narrow { max-width: 520px; width: 100%; }
+.ma-narrow .ma-field { gap: 24px; }
+.ma-label { font-size: 13.5px; color: #6b6455; margin-top: 8px; }
+.ma-narrow input { width: 100%; padding: 11px 12px; border: 1px solid #dccd9f; border-radius: 10px; background: #fff; font: inherit; box-sizing: border-box; }
+.ma-narrow .sh-btn { justify-self: start; margin-top: 8px; }
+.ma-ok { padding: 10px 12px; border-radius: 10px; background: #dff2e4; color: #1f6b34; font-size: 14px; }
+.ma-ticket-link { margin-left: 14px; font-weight: 700; color: #b4893a; text-decoration: none; }
+.ma-ticket-link:hover { text-decoration: underline; }
+.ma-ticket { display: grid; grid-template-columns: 230px minmax(0, 1fr); max-width: 860px; margin: 18px auto; border: 1px solid #ead9b0; border-radius: 16px; overflow: hidden; background: #fffaf0; }
+.ma-ticket-side { display: grid; gap: 4px; align-content: center; justify-items: center; text-align: center; padding: 26px 18px; background: #064b4b; color: #fdebc2; border-right: 6px solid #c9aa65; }
+.ma-ticket-side strong { font-family: Georgia, serif; font-size: 20px; }
+.ma-ticket-side b { font-family: Georgia, serif; font-size: 54px; line-height: 1.1; color: #c9aa65; margin-top: 14px; }
+.ma-ticket-side small { margin-top: 18px; font-size: 12px; } .ma-ticket-side em { font-style: normal; font-weight: 700; }
+.ma-ticket-main { padding: 26px 30px; display: grid; gap: 10px; align-content: center; }
+.ma-ticket-main h2 { margin: 0 0 6px; font-family: Georgia, serif; font-size: 28px; color: #064b4b; }
+.ma-ticket-main p { margin: 0; display: grid; grid-template-columns: 90px 1fr; color: #3b3626; }
+.ma-ticket-main p span { color: #7a6e4e; }
+.ma-ticket-main small { color: #8a7a52; margin-top: 8px; }
+.ma-ticket-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 6px 0 26px; }
+@media (max-width: 700px) { .ma-ticket { grid-template-columns: 1fr; } .ma-ticket-side { border-right: 0; border-bottom: 6px solid #c9aa65; } }
+@media print {
+  .ma-noprint, .site-header, .ev-header, header, footer { display: none !important; }
+  .ma-ticket { border-color: #999; margin: 0 auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

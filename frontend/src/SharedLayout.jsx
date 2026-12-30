@@ -1,6 +1,7 @@
 import React from "react";
 import { HeaderShopIcons } from "./ShopStore";
 import { Link, useNavigate } from "react-router-dom";
+import UserMenu from "./UserMenu";
 import { DANCE_FORMS } from "./danceFormsData";
 import { useAuth } from "./AuthContext";
 import { SiteLogo } from "./SiteTheme";
@@ -42,10 +43,7 @@ export function PageHeader({ active }) {
           <button type="button" aria-label="Search"><Search size={20} /></button>
           <button type="button" aria-label="Notifications"><Bell size={20} /></button>
           {user ? (
-            <button type="button" className="ev-login" onClick={() => { close(); navigate("/account"); }}>
-              <span className="ev-login-icon"><UserRound size={20} /></span>
-              {user.name.split(" ")[0]}
-            </button>
+            <UserMenu btnClass="ev-login" iconClass="ev-login-icon" iconSize={20} onNavigate={close} />
           ) : (
             <button type="button" className="ev-login" onClick={() => { close(); navigate("/login"); }}>
               <span className="ev-login-icon"><UserRound size={20} /></span>
